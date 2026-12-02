@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oracle Practice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  /* Governance console for an Oracle Fusion practice: navy command rail, a practice dashboard,
+     project drill-downs (setups / flows / UAT / RAID), and a knowledge base. RAG status is
+     semantic colour, separate from the blue accent. Tokens drive both themes. */
+  :root{
+    --bg:#f4f6fa; --surface:#ffffff; --surface-2:#eef2f8; --surface-3:#e4ebf4;
+    --border:#d6e0ec; --fg:#162231; --muted:#586a7e; --faint:#8495a8;
+    --accent:#2e6fd8; --accent-ink:#ffffff; --accent-soft:#e6eefc;
+    --green:#1f8a4c; --green-soft:#e3f4e9; --amber:#a9700f; --amber-soft:#fbf1dc; --red:#c23b2c; --red-soft:#fbe6e3; --grey:#64748b; --grey-soft:#eef1f5;
+    --nav-bg:#0c2340; --nav-2:#113159; --nav-fg:#b4c5db; --nav-strong:#ffffff; --nav-hover:rgba(255,255,255,.07); --nav-active:rgba(90,147,239,.26); --nav-line:rgba(255,255,255,.09);
+    --shadow:0 1px 2px rgba(16,32,56,.06),0 8px 24px rgba(16,32,56,.07);
+    --r:14px; --r-sm:9px;
+    --f-head:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+    --f-body:"Inter",ui-sans-serif,system-ui,sans-serif;
+    --f-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#0a0f16; --surface:#111a25; --surface-2:#172230; --surface-3:#1f2d3d;
+    --border:#263546; --fg:#e8eff7; --muted:#9aabbe; --faint:#6f8297;
+    --accent:#5a93ef; --accent-ink:#06101f; --accent-soft:#13263f;
+    --green:#49c483; --green-soft:#11271c; --amber:#d7a443; --amber-soft:#2a2213; --red:#e8705f; --red-soft:#2d1613; --grey:#8aa0b5; --grey-soft:#1a2432;
+    --nav-bg:#081527; --nav-2:#0e2340; --nav-fg:#9db0c8; --nav-strong:#f3f8ff; --nav-hover:rgba(255,255,255,.06); --nav-active:rgba(90,147,239,.22); --nav-line:rgba(255,255,255,.08);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0a0f16; --surface:#111a25; --surface-2:#172230; --surface-3:#1f2d3d;
+    --border:#263546; --fg:#e8eff7; --muted:#9aabbe; --faint:#6f8297;
+    --accent:#5a93ef; --accent-ink:#06101f; --accent-soft:#13263f;
+    --green:#49c483; --green-soft:#11271c; --amber:#d7a443; --amber-soft:#2a2213; --red:#e8705f; --red-soft:#2d1613; --grey:#8aa0b5; --grey-soft:#1a2432;
+    --nav-bg:#081527; --nav-2:#0e2340; --nav-fg:#9db0c8; --nav-strong:#f3f8ff; --nav-hover:rgba(255,255,255,.06); --nav-active:rgba(90,147,239,.22); --nav-line:rgba(255,255,255,.08);
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:var(--f-body);line-height:1.5;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4{font-family:var(--f-head);line-height:1.2;margin:0;text-wrap:balance}
+  button{font:inherit;cursor:pointer}
+  a{color:var(--accent)}
+  code,.mono{font-family:var(--f-mono)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--nav-bg);z-index:60}
+
+  /* top bar */
+  .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--nav-bg);color:var(--nav-strong);border-bottom:1px solid var(--nav-line)}
+  .top-in{display:flex;align-items:center;gap:12px;min-height:56px;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0;background:none;border:0;color:inherit;text-align:left}
+  .brand .mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#f80000,#ff6a4d);display:grid;place-items:center;color:#fff;font-family:var(--f-head);font-weight:700;flex:none;font-size:15px}
+  .brand b{font-family:var(--f-head);font-size:16px;letter-spacing:.2px;white-space:nowrap}
+  .brand span{color:var(--nav-fg);font-size:11px;display:block;margin-top:-2px}
+  .top .spacer{flex:1}
+  .gsearch{position:relative;flex:0 1 320px;min-width:0}
+  .gsearch input{width:100%;background:var(--nav-2);border:1px solid var(--nav-line);color:var(--nav-strong);border-radius:999px;padding:9px 12px 9px 34px;font-size:13px}
+  .gsearch input::placeholder{color:var(--nav-fg)}
+  .gsearch svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.6}
+  .gres{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);max-height:60vh;overflow:auto;z-index:70;padding:6px}
+  .gres .gcat{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:8px 10px 3px;font-weight:700}
+  .gres button{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--fg);padding:8px 10px;border-radius:8px;font-size:13px}
+  .gres button:hover{background:var(--accent-soft)}
+  .gres .gk{font-size:10px;color:var(--faint);margin-left:auto;flex:none}
+  .tbtn{background:var(--nav-2);color:var(--nav-strong);border:1px solid var(--nav-line);border-radius:9px;height:36px;min-width:36px;padding:0 10px;display:inline-flex;align-items:center;gap:7px;font-size:13px}
+  .tbtn:hover{background:var(--nav-hover)}
+  .hamb{display:none}
+
+  /* shell */
+  .layout{display:grid;grid-template-columns:238px minmax(0,1fr);align-items:start;max-width:1360px;margin:0 auto}
+  nav.rail{position:sticky;top:calc(57px + env(safe-area-inset-top,0px));align-self:start;height:calc(100dvh - 57px - env(safe-area-inset-top,0px));overflow:auto;background:var(--nav-bg);color:var(--nav-fg);border-right:1px solid var(--nav-line)}
+  .rail-in{padding:14px 10px;padding-left:max(10px,env(safe-area-inset-left,0px))}
+  .rail-h{color:var(--nav-fg);font-size:10px;letter-spacing:.13em;text-transform:uppercase;padding:14px 10px 4px;font-weight:700}
+  .nav-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;color:var(--nav-fg);padding:9px 10px;border-radius:9px;font-size:13.5px}
+  .nav-item:hover{background:var(--nav-hover);color:var(--nav-strong)}
+  .nav-item.on{background:var(--nav-active);color:var(--nav-strong);box-shadow:inset 0 0 0 1px var(--nav-line)}
+  .nav-item .ic{width:18px;flex:none;text-align:center;opacity:.9}
+  .nav-item .ct{margin-left:auto;font-size:11px;color:var(--nav-fg);background:var(--nav-2);border-radius:6px;padding:1px 7px}
+  .rail-proj{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;color:var(--nav-fg);padding:7px 10px;border-radius:8px;font-size:12.5px}
+  .rail-proj:hover{background:var(--nav-hover);color:var(--nav-strong)}
+  .rail-proj .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .rail-note{margin:14px 10px 0;padding-top:10px;border-top:1px solid var(--nav-line);color:var(--nav-fg);font-size:11px;line-height:1.5}
+
+  main{min-width:0}
+  .wrap{padding-block:22px 56px;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px));max-width:1080px}
+  @media (max-width:560px){.wrap{padding-block:16px 44px}}
+
+  .ph{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:6px}
+  .ph .ey{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .ph h1{font-size:clamp(22px,3.6vw,30px);letter-spacing:-.4px;margin-top:3px}
+  .ph p{color:var(--muted);font-size:14px;margin:4px 0 0}
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);background:none;border:0;font-size:12.5px;padding:0;margin-bottom:12px}
+  .back:hover{color:var(--accent)}
+
+  /* KPI tiles */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+  @media (max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:420px){.kpis{grid-template-columns:1fr}}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px 16px;box-shadow:var(--shadow)}
+  .kpi .k{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .kpi .v{font-family:var(--f-head);font-size:28px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .s{font-size:12px;color:var(--faint);margin-top:2px}
+  .kpi .v.good{color:var(--green)} .kpi .v.warn{color:var(--amber)} .kpi .v.bad{color:var(--red)}
+
+  .sec-h{display:flex;align-items:baseline;gap:10px;margin:26px 2px 0;flex-wrap:wrap}
+  .sec-h h2{font-size:18px}
+  .sec-h .c{color:var(--muted);font-size:13px}
+
+  /* project cards */
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px}
+  .pcard{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:0;box-shadow:var(--shadow);color:inherit;overflow:hidden;display:flex;flex-direction:column}
+  .pcard:hover{border-color:var(--accent)}
+  .pcard .rag{height:4px}
+  .pcard .body{padding:15px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .pcard .t{display:flex;align-items:flex-start;gap:8px}
+  .pcard h3{font-size:15px;flex:1;min-width:0}
+  .pcard .client{color:var(--muted);font-size:12.5px;margin-top:-4px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:6px}
+  .bar{height:7px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+  .bar>span{display:block;height:100%;border-radius:999px}
+  .bar>span.green{background:var(--green)} .bar>span.amber{background:var(--amber)} .bar>span.red{background:var(--red)} .bar>span.accent{background:var(--accent)}
+  .barlbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+
+  .chip{font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;display:inline-flex;align-items:center;gap:5px;background:var(--grey-soft);color:var(--grey)}
+  .chip.green{background:var(--green-soft);color:var(--green)} .chip.amber{background:var(--amber-soft);color:var(--amber)} .chip.red{background:var(--red-soft);color:var(--red)} .chip.accent{background:var(--accent-soft);color:var(--accent)}
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .ragdot{width:9px;height:9px;border-radius:50%;flex:none}
+
+  /* generic card + tables */
+  section.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:0;margin-top:16px;box-shadow:var(--shadow);overflow:hidden}
+  .card-h{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+  .card-h b{font-family:var(--f-head);font-size:14px}
+  .card-h .c{margin-left:auto;color:var(--muted);font-size:12px}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--border);font-size:13.5px}
+  .row:first-child{border-top:0}
+  .row .nm{flex:1;min-width:0}
+  .row .nm small{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
+  .row .who{color:var(--faint);font-size:12px;flex:none}
+  .tablewrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+  thead th{text-align:left;background:var(--surface-2);color:var(--muted);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:9px 14px;border-bottom:1px solid var(--border);font-weight:700}
+  tbody td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+  tbody tr:last-child td{border-bottom:0}
+
+  /* tabs */
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-top:18px;overflow-x:auto}
+  .tab{border:0;background:none;color:var(--muted);font-size:13.5px;font-weight:600;padding:10px 14px;border-bottom:2px solid transparent;white-space:nowrap}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+  .tab .n{font-size:11px;color:var(--faint);margin-left:5px}
+
+  /* module setup grid */
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:14px 16px}
+  .mcard{border:1px solid var(--border);border-radius:var(--r-sm);padding:13px;background:var(--surface)}
+  .mcard .mh{display:flex;align-items:center;gap:8px}
+  .mcard .mh b{font-family:var(--f-head);font-size:13.5px;flex:1}
+
+  /* KB */
+  .kbfilter{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+  .kbf{font-size:12.5px;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 13px}
+  .kbf.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  .kbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px}
+  .kbcard{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px 16px;box-shadow:var(--shadow);color:inherit;display:flex;flex-direction:column;gap:7px}
+  .kbcard:hover{border-color:var(--accent)}
+  .kbcard h3{font-size:14.5px}
+  .kbcard p{color:var(--muted);font-size:12.5px;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .kbcard .m{display:flex;gap:8px;align-items:center;color:var(--faint);font-size:11.5px;margin-top:2px}
+  .article{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);margin-top:14px;max-width:72ch}
+  .article h1{font-size:24px;margin-bottom:6px}
+  .article .amiz{display:flex;gap:10px;flex-wrap:wrap;color:var(--faint);font-size:12.5px;margin-bottom:14px}
+  .article h3{font-size:15px;margin:18px 0 6px}
+  .article p{color:var(--fg);margin:8px 0;font-size:14.5px}
+  .article li{margin:4px 0;font-size:14.5px}
+  .article pre{background:#0c1726;color:#d7e6ff;border-radius:var(--r-sm);padding:13px 15px;overflow-x:auto;font-size:12.5px;line-height:1.6;border:1px solid #16263c}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .tag{font-size:11px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:2px 8px;color:var(--muted)}
+
+  .proto{display:flex;gap:9px;align-items:flex-start;background:var(--amber-soft);color:var(--amber);border-radius:var(--r);padding:11px 14px;margin-top:16px;font-size:12.5px}
+  .proto b{font-family:var(--f-head)}
+
+  .scrim{display:none}
+  @media (max-width:860px){
+    .hamb{display:inline-flex}
+    .layout{grid-template-columns:1fr}
+    nav.rail{position:fixed;top:0;left:0;bottom:0;width:260px;max-width:84vw;height:100dvh;z-index:70;transform:translateX(-100%);transition:transform .25s;padding-top:env(safe-area-inset-top,0px)}
+    .nav-open nav.rail{transform:none}
+    .scrim{display:block;position:fixed;inset:0;background:rgba(6,12,22,.5);z-index:65;opacity:0;pointer-events:none;transition:opacity .25s}
+    .nav-open .scrim{opacity:1;pointer-events:auto}
+    .gsearch{flex-basis:170px}
+  }
+  @media (max-width:520px){.gsearch{display:none}.brand span{display:none}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>html,body{margin:0}body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="top-in">
+    <button class="tbtn hamb" id="hamb" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M1 3h14v2H1zM1 7h14v2H1zM1 11h14v2H1z"/></svg></button>
+    <button class="brand" id="home" aria-label="Oracle Practice home">
+      <span class="mark">OP</span>
+      <div style="min-width:0"><b>Oracle Practice</b><span>Fusion governance &amp; knowledge</span></div>
+    </button>
+    <div class="spacer"></div>
+    <div class="gsearch">
+      <svg width="15" height="15" viewBox="0 0 16 16"><path fill="currentColor" d="M11 10.3 15 14.3 14.3 15 10.3 11a5.5 5.5 0 1 1 .7-.7ZM6.5 11a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z"/></svg>
+      <input id="gq" type="search" placeholder="Search projects, setups, flows, UAT, KB…" autocomplete="off" aria-label="Search">
+      <div class="gres" id="gres" hidden></div>
+    </div>
+    <button class="tbtn" id="theme" aria-label="Light / dark"></button>
+  </div>
+</header>
+
+<div class="layout" id="layout">
+  <div class="scrim" id="scrim"></div>
+  <nav class="rail" aria-label="Sections">
+    <div class="rail-in">
+      <button class="nav-item" data-route="dashboard"><span class="ic">◧</span><span>Dashboard</span></button>
+      <button class="nav-item" data-route="projects"><span>▦</span><span class="ic" hidden></span><span>Projects</span><span class="ct" id="nvProj">0</span></button>
+      <button class="nav-item" data-route="setups"><span class="ic">☑</span><span>Setups</span></button>
+      <button class="nav-item" data-route="uat"><span class="ic">✓</span><span>UAT</span></button>
+      <button class="nav-item" data-route="kb"><span class="ic">📘</span><span>Knowledge base</span><span class="ct" id="nvKb">0</span></button>
+      <div class="rail-h">Projects</div>
+      <div id="railProjects"></div>
+      <div class="rail-note">Prototype with sample data. It will connect to your real projects, the Setups checklist, Process Flows and FDD library when productionised.</div>
+    </div>
+  </nav>
+  <main><div class="wrap"><div id="view"></div></div></main>
+</div>
+
+<script>
+"use strict";
+/* ---------------- sample practice data ---------------- */
+var MODULES={GL:"General Ledger",AP:"Payables",AR:"Receivables",FA:"Assets",CM:"Cash Management",
+  INV:"Inventory",PO:"Purchasing",OM:"Order Management",COST:"Cost Management",LC:"Landed Cost",
+  HCM:"Core HR",PAY:"Payroll",SCM:"SCM Common"};
+
+var PROJECTS=[
+ {id:"gulf-scm",name:"Gulf Rentals — SCM & Finance",client:"Gulf Rentals Co.",phase:"UAT",rag:"amber",progress:72,goLive:"2026-03-15",lead:"Prasanna",pods:"PROD · TEST",
+  summary:"Full SCM (Inventory, Purchasing, Order Management, Costing) with GL/AP/AR, replacing a legacy rental system.",
+  modules:[["GL",96],["AP",88],["AR",82],["INV",90],["PO",80],["OM",64],["COST",70],["LC",55]],
+  setups:[
+   {m:"INV",task:"Manage Inventory Organizations",st:"done",owner:"Sana"},
+   {m:"INV",task:"Subinventories & Locators",st:"done",owner:"Sana"},
+   {m:"INV",task:"Material Statuses",st:"wip",owner:"Sana"},
+   {m:"PO",task:"Configure Procurement Business Function",st:"done",owner:"Imran"},
+   {m:"PO",task:"Requisition & PO Approvals (BPM)",st:"wip",owner:"Imran"},
+   {m:"OM",task:"Orchestration Processes",st:"wip",owner:"Vinay"},
+   {m:"OM",task:"Processing Constraints",st:"todo",owner:"Vinay"},
+   {m:"OM",task:"Pricing Strategy Assignment",st:"blocked",owner:"Vinay"},
+   {m:"COST",task:"Cost Organizations & Books",st:"done",owner:"Lena"},
+   {m:"COST",task:"Cost Profiles",st:"wip",owner:"Lena"},
+   {m:"LC",task:"Landed Cost Charge Names",st:"todo",owner:"Lena"}],
+  flows:[
+   {id:"PF-01",name:"Procure to Pay",area:"Procurement",st:"approved"},
+   {id:"PF-02",name:"Order to Cash",area:"Order Mgmt",st:"review"},
+   {id:"PF-03",name:"Inventory Replenishment (min-max)",area:"Inventory",st:"approved"},
+   {id:"PF-04",name:"Inter-org Transfer",area:"Inventory",st:"draft"},
+   {id:"PF-05",name:"Period Close — Costing to GL",area:"Costing",st:"draft"}],
+  uat:[
+   {id:"UAT-101",title:"Create requisition → PO → receive",m:"PO",st:"pass",tester:"Imran"},
+   {id:"UAT-102",title:"Return to supplier",m:"PO",st:"pass",tester:"Imran"},
+   {id:"UAT-103",title:"Create sales order to ship confirm",m:"OM",st:"fail",tester:"Vinay"},
+   {id:"UAT-104",title:"Apply & release credit hold",m:"OM",st:"blocked",tester:"Vinay"},
+   {id:"UAT-105",title:"Miscellaneous receipt & issue",m:"INV",st:"pass",tester:"Sana"},
+   {id:"UAT-106",title:"Run cost accounting distributions",m:"COST",st:"notrun",tester:"Lena"},
+   {id:"UAT-107",title:"Inter-org in-transit transfer",m:"INV",st:"pass",tester:"Sana"},
+   {id:"UAT-108",title:"Cycle count & adjust",m:"INV",st:"notrun",tester:"Sana"}],
+  raid:[
+   {t:"risk",title:"OM go-live date at risk — orchestration rework",sev:"high",owner:"Prasanna",st:"open",due:"2026-02-10"},
+   {t:"issue",title:"Credit check not firing on submit",sev:"high",owner:"Vinay",st:"open",due:"2026-01-20"},
+   {t:"decision",title:"Single item master for all orgs",sev:"med",owner:"Sana",st:"closed",due:"2025-12-01"},
+   {t:"action",title:"Load supplier bank details via FBDI",sev:"med",owner:"Imran",st:"open",due:"2026-01-28"}],
+  milestones:[["CRP1",true],["CRP2",true],["SIT",true],["UAT",false],["Go-live",false]]},
+
+ {id:"meridian-hcm",name:"Meridian Health — Fusion HCM",client:"Meridian Health",phase:"Build / CRP2",rag:"green",progress:54,goLive:"2026-06-01",lead:"Vinay",pods:"TEST",
+  summary:"Core HR and Payroll for 4,200 staff across three legal employers, with absence and self-service.",
+  modules:[["HCM",70],["PAY",48],["GL",60]],
+  setups:[
+   {m:"HCM",task:"Enterprise & Legal Employers",st:"done",owner:"Ravi"},
+   {m:"HCM",task:"Jobs, Positions, Grades",st:"wip",owner:"Ravi"},
+   {m:"HCM",task:"Workforce Structures / Departments",st:"done",owner:"Ravi"},
+   {m:"PAY",task:"Payroll Definitions & Elements",st:"wip",owner:"Deepa"},
+   {m:"PAY",task:"Costing of Payroll to GL",st:"todo",owner:"Deepa"}],
+  flows:[
+   {id:"PF-01",name:"Hire to Retire",area:"HCM",st:"review"},
+   {id:"PF-02",name:"Absence to Payroll",area:"Payroll",st:"draft"}],
+  uat:[
+   {id:"UAT-201",title:"Hire an employee end to end",m:"HCM",st:"pass",tester:"Ravi"},
+   {id:"UAT-202",title:"Run a payroll cycle",m:"PAY",st:"notrun",tester:"Deepa"}],
+  raid:[
+   {t:"risk",title:"Legacy payroll data quality for migration",sev:"med",owner:"Deepa",st:"open",due:"2026-02-15"},
+   {t:"decision",title:"Three legal employers, one PSU",sev:"med",owner:"Vinay",st:"closed",due:"2025-11-20"}],
+  milestones:[["CRP1",true],["CRP2",false],["SIT",false],["UAT",false],["Go-live",false]]},
+
+ {id:"equiprite",name:"EquipRite — Rental Rebuild",client:"Internal",phase:"Design",rag:"red",progress:28,goLive:"2026-09-01",lead:"Rite Team",pods:"TEST",
+  summary:"Rebuild of the equipment-rental platform on Fusion SCM + a custom VB portal; currently behind on design sign-off.",
+  modules:[["INV",45],["OM",30],["PO",35],["COST",20]],
+  setups:[
+   {m:"INV",task:"Item Organizations / Master",st:"wip",owner:"Rite Team"},
+   {m:"INV",task:"Inventory Organizations",st:"todo",owner:"Rite Team"},
+   {m:"OM",task:"Order Management Parameters",st:"todo",owner:"Rite Team"}],
+  flows:[
+   {id:"PF-01",name:"Equipment Request to Deploy",area:"Rentals",st:"draft"},
+   {id:"PF-02",name:"Equipment Return",area:"Rentals",st:"draft"}],
+  uat:[],
+  raid:[
+   {t:"risk",title:"Design sign-off slipping — 3 weeks behind",sev:"high",owner:"Rite Team",st:"open",due:"2026-01-15"},
+   {t:"issue",title:"Rate schedule source not finalised",sev:"high",owner:"Rite Team",st:"open",due:"2026-01-18"}],
+  milestones:[["Design",false],["CRP1",false],["CRP2",false],["UAT",false],["Go-live",false]]}
+];
+
+var KB=[
+ {id:"item-vs-inv-org",title:"Item organization vs inventory organization",cat:"Concept",module:"INV",author:"Sana",updated:"2026-11-20",tags:["inventory","foundations"],
+  body:[["p","An item organization holds item definitions; an inventory organization holds on-hand stock. The single item master is shared by every inventory org."],["h","Why it matters"],["p","Defining items once in the master keeps one catalogue. Pointing an inventory org at the wrong master is effectively irreversible."],["h","Rule of thumb"],["ul",["One item master per enterprise","Every inventory org references it","Stock only exists in inventory orgs"]]]},
+ {id:"mra-gotchas",title:"MRA interface — common gotchas",cat:"Known issue",module:"OM",author:"Vinay",updated:"2026-11-28",tags:["integration","mauritius","mra"],
+  body:[["p","The MRA (Mauritius Revenue Authority) interface fails quietly in a few predictable ways."],["h","Checklist"],["ul",["Never send the same order twice — check the status table first","Stop after two gateway timeouts in a row","Credit notes use invoice type CRN, not STD"]],["h","Where to look"],["p","WMS_MRA_INTERFACE_STATUS holds the last result per order with the IRN."]]},
+ {id:"fbdi-journal",title:"FBDI journal import — pre-load checklist",cat:"How-to",module:"GL",author:"Lena",updated:"2026-11-12",tags:["fbdi","data load","gl"],
+  body:[["h","Before you load"],["ul",["Balanced per ledger & period","Period is open","Source & category exist","Dates as YYYY/MM/DD, no header row, trailing END column"]],["h","Run"],["p","Load Interface File for Import → Import Journals → review the output report for rejections."]]},
+ {id:"dec-single-master",title:"Decision: single item master across all orgs",cat:"Decision",module:"INV",author:"Prasanna",updated:"2025-12-01",tags:["decision","inventory"],
+  body:[["p","Approved on 2025-12-01. All inventory organizations reference one item master (VISION MASTER)."],["h","Rationale"],["p","One shared catalogue, simpler maintenance, consistent reporting. Alternative (master per BU) rejected as it splits the catalogue."]]},
+ {id:"autoinvoice-err",title:"Known issue: AutoInvoice interface errors",cat:"Known issue",module:"AR",author:"Lena",updated:"2026-11-05",tags:["ar","autoinvoice","billing"],
+  body:[["p","Shipped orders not creating AR invoices usually trace to AutoInvoice grouping or a missing transaction source."],["ul",["Confirm the OM invoice step completed","Check the AutoInvoice Import ran and its reject report","Verify the transaction source and line type"]]]},
+ {id:"sql-unaccounted-ar",title:"SQL: find unaccounted AR events",cat:"SQL",module:"AR",author:"Lena",updated:"2026-10-30",tags:["sql","sla","reconciliation"],
+  body:[["p","Events that are not accounted block the AR period close."],["code","SELECT event_id, entity_id, event_type_code, event_status_code\nFROM   xla_events\nWHERE  application_id = 222        -- Receivables\nAND    event_status_code <> 'P'   -- not processed\nORDER  BY event_date;"],["p","Resolve or reverse each before closing the subledger."]]},
+ {id:"reval-cost",title:"Standard cost update & inventory revaluation",cat:"How-to",module:"COST",author:"Lena",updated:"2026-11-18",tags:["costing","standard cost"],
+  body:[["h","Steps"],["ol",["Create a cost scenario","Enter or roll up the new standards","Review the proposed costs","Publish — inventory revalues and the variance posts"]],["p","Always review before publishing; roll up assemblies first."]]},
+ {id:"bu-functions",title:"Business unit functions — what switches a module on",cat:"Concept",module:"SCM",author:"Ravi",updated:"2026-09-22",tags:["foundations","business unit"],
+  body:[["p","A module only appears for a BU when its business function is assigned (Materials Management, Procurement, Order Fulfillment, Billing…)."],["p","Missing function = the module silently never shows for that BU — the first thing to check when a screen is empty."]]}
+];
+
+/* ---------------- helpers ---------------- */
+var $=function(s,r){return (r||document).querySelector(s);};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function lsGet(k,f){try{var v=localStorage.getItem(k);return v==null?f:v;}catch(e){return f;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function proj(id){for(var i=0;i<PROJECTS.length;i++)if(PROJECTS[i].id===id)return PROJECTS[i];return null;}
+function article(id){for(var i=0;i<KB.length;i++)if(KB[i].id===id)return KB[i];return null;}
+var RAG={green:"var(--green)",amber:"var(--amber)",red:"var(--red)"};
+var ST={done:["green","Done"],wip:["amber","In progress"],todo:["grey","Not started"],blocked:["red","Blocked"]};
+var UST={pass:["green","Pass"],fail:["red","Fail"],blocked:["amber","Blocked"],notrun:["grey","Not run"]};
+var FST={approved:["green","Approved"],review:["amber","In review"],draft:["grey","Draft"]};
+var RT={risk:["red","Risk"],issue:["amber","Issue"],action:["accent","Action"],decision:["green","Decision"]};
+function pct(arr,fn){if(!arr.length)return 0;var n=0;arr.forEach(function(x){if(fn(x))n++;});return Math.round(n/arr.length*100);}
+function setupPct(p){return pct(p.setups,function(s){return s.st==="done";});}
+function uatPct(p){var run=p.uat.filter(function(u){return u.st!=="notrun";});return run.length?pct(run,function(u){return u.st==="pass";}):0;}
+function openRisks(p){return p.raid.filter(function(r){return (r.t==="risk"||r.t==="issue")&&r.st==="open";}).length;}
+
+/* ---------------- routing ---------------- */
+function route(){
+  var h=(location.hash||"").replace(/^#/,"");
+  window.scrollTo({top:0,behavior:"auto"});
+  if(h===""||h==="dashboard")viewDashboard();
+  else if(h==="projects")viewProjects();
+  else if(h==="setups")viewRollup("setups");
+  else if(h==="uat")viewRollup("uat");
+  else if(h==="kb")viewKb();
+  else if(h.indexOf("p-")===0)viewProject(h.slice(2));
+  else if(h.indexOf("a-")===0)viewArticle(h.slice(2));
+  else viewDashboard();
+  markNav();closeNav();
+}
+function go(r){location.hash=r;}
+function markNav(){
+  var h=(location.hash||"").replace(/^#/,"")||"dashboard";
+  var base=h.indexOf("p-")===0?"projects":(h.indexOf("a-")===0?"kb":h);
+  Array.prototype.forEach.call(document.querySelectorAll(".nav-item"),function(b){b.classList.toggle("on",b.dataset.route===base);});
+}
+
+/* ---------------- views ---------------- */
+function phead(eye,title,sub){
+  var d=el("div","ph");
+  var l=el("div");l.style.minWidth="0";
+  l.appendChild(el("div","ey",eye));l.appendChild(el("h1",null,title));
+  if(sub)l.appendChild(el("p",null,sub));
+  d.appendChild(l);return d;
+}
+function kpi(k,v,s,cls){return '<div class="kpi"><div class="k">'+esc(k)+'</div><div class="v'+(cls?' '+cls:'')+'">'+esc(v)+'</div>'+(s?'<div class="s">'+esc(s)+'</div>':'')+'</div>';}
+function bar(p,cls){return '<div class="bar"><span class="'+cls+'" style="width:'+p+'%"></span></div>';}
+
+function viewDashboard(){
+  var v=$("#view");v.innerHTML="";
+  v.appendChild(phead("Practice overview","Governance dashboard","Every Oracle Fusion engagement, its health and what needs attention."));
+  var active=PROJECTS.length;
+  var avgSetup=Math.round(PROJECTS.reduce(function(a,p){return a+setupPct(p);},0)/active);
+  var allUat=[];PROJECTS.forEach(function(p){allUat=allUat.concat(p.uat);});
+  var uatRun=allUat.filter(function(u){return u.st!=="notrun";});
+  var uatPass=uatRun.length?Math.round(uatRun.filter(function(u){return u.st==="pass";}).length/uatRun.length*100):0;
+  var risks=PROJECTS.reduce(function(a,p){return a+openRisks(p);},0);
+  var k=el("div","kpis");
+  k.innerHTML=kpi("Active projects",String(active),"across "+new Set(PROJECTS.map(function(p){return p.client;})).size+" clients")
+    +kpi("Avg setup complete",avgSetup+"%",null,avgSetup>=75?"good":avgSetup>=50?"warn":"bad")
+    +kpi("UAT pass rate",uatPass+"%",uatRun.length+" of "+allUat.length+" scripts run",uatPass>=80?"good":uatPass>=60?"warn":"bad")
+    +kpi("Open risks & issues",String(risks),"needing attention",risks===0?"good":risks<=3?"warn":"bad");
+  v.appendChild(k);
+
+  v.appendChild(sh("Projects","by delivery health"));
+  var g=el("div","pgrid");
+  PROJECTS.slice().sort(function(a,b){return ({red:0,amber:1,green:2})[a.rag]-({red:0,amber:1,green:2})[b.rag];}).forEach(function(p){g.appendChild(projectCard(p));});
+  v.appendChild(g);
+
+  // attention list
+  var att=[];
+  PROJECTS.forEach(function(p){p.raid.forEach(function(r){if((r.t==="risk"||r.t==="issue")&&r.st==="open")att.push({p:p,r:r});});});
+  att.sort(function(a,b){return ({high:0,med:1,low:2})[a.r.sev]-({high:0,med:1,low:2})[b.r.sev];});
+  var s=el("section","card");
+  s.appendChild(cardH("Needs attention","open risks & issues across the practice"));
+  att.slice(0,8).forEach(function(x){
+    var row=el("div","row");
+    row.innerHTML='<span class="ragdot" style="background:'+(x.r.sev==="high"?"var(--red)":x.r.sev==="med"?"var(--amber)":"var(--grey)")+'"></span>'
+      +'<span class="nm">'+esc(x.r.title)+'<small>'+esc(x.p.name)+' · '+esc(x.r.owner)+' · due '+esc(x.r.due)+'</small></span>'
+      +'<span class="chip '+RT[x.r.t][0]+'">'+RT[x.r.t][1]+'</span>';
+    row.style.cursor="pointer";row.addEventListener("click",function(){go("p-"+x.p.id);});
+    s.appendChild(row);
+  });
+  if(!att.length)s.appendChild(el("div","row","Nothing open — all clear."));
+  v.appendChild(s);
+  v.appendChild(protoNote());
+}
+
+function projectCard(p){
+  var b=el("button","pcard");
+  var sp=setupPct(p);
+  b.innerHTML='<div class="rag" style="background:'+RAG[p.rag]+'"></div><div class="body">'
+    +'<div class="t"><h3>'+esc(p.name)+'</h3><span class="ragdot" style="background:'+RAG[p.rag]+';margin-top:5px"></span></div>'
+    +'<div class="client">'+esc(p.client)+'</div>'
+    +'<div class="meta-row"><span class="chip accent">'+esc(p.phase)+'</span><span class="chip">Go-live '+esc(p.goLive)+'</span></div>'
+    +'<div style="margin-top:4px"><div class="barlbl"><span>Overall</span><span>'+p.progress+'%</span></div>'+bar(p.progress,p.rag)+'</div>'
+    +'<div class="meta-row" style="margin-top:4px;color:var(--faint);font-size:11.5px"><span>Setup '+sp+'%</span><span>·</span><span>UAT '+uatPct(p)+'%</span><span>·</span><span>'+openRisks(p)+' open</span><span>·</span><span>'+esc(p.lead)+'</span></div>';
+  b.addEventListener("click",function(){go("p-"+p.id);});
+  return b;
+}
+function sh(t,c){var d=el("div","sec-h");d.innerHTML='<h2>'+esc(t)+'</h2>'+(c?'<span class="c">'+esc(c)+'</span>':'');return d;}
+function cardH(t,c){var d=el("div","card-h");d.innerHTML='<b>'+esc(t)+'</b>'+(c?'<span class="c">'+esc(c)+'</span>':'');return d;}
+function protoNote(){var d=el("div","proto");d.innerHTML='<span>⚠</span><div><b>Prototype.</b> Sample data to shape the design. In production this reads your real projects and links the Setups checklist, Process Flows, UAT and FDD library.</div>';return d;}
+
+function viewProjects(){
+  var v=$("#view");v.innerHTML="";
+  v.appendChild(phead("Engagements","Projects","Every Fusion implementation the practice is running."));
+  var g=el("div","pgrid");
+  PROJECTS.forEach(function(p){g.appendChild(projectCard(p));});
+  v.appendChild(g);
+}
+
+var PTAB=lsGet("op.ptab","overview");
+function viewProject(id){
+  var p=proj(id);var v=$("#view");v.innerHTML="";
+  if(!p){v.appendChild(el("p",null,"Project not found."));return;}
+  var back=el("button","back");back.innerHTML="&#8592; Projects";back.addEventListener("click",function(){go("projects");});v.appendChild(back);
+  var hd=el("div","ph");
+  hd.innerHTML='<div style="min-width:0"><div class="ey">'+esc(p.client)+'</div><h1>'+esc(p.name)+'</h1>'
+    +'<div class="meta-row" style="margin-top:8px"><span class="chip '+p.rag+'"><span class="dot"></span>'+({green:"On track",amber:"Watch",red:"At risk"})[p.rag]+'</span>'
+    +'<span class="chip accent">'+esc(p.phase)+'</span><span class="chip">Go-live '+esc(p.goLive)+'</span><span class="chip">Lead '+esc(p.lead)+'</span><span class="chip">'+esc(p.pods)+'</span></div></div>';
+  v.appendChild(hd);
+
+  var tabs=el("div","tabs");
+  [["overview","Overview",""],["setups","Setups",p.setups.length],["flows","Flows",p.flows.length],["uat","UAT",p.uat.length],["raid","RAID",p.raid.length]].forEach(function(t){
+    var b=el("button","tab"+(PTAB===t[0]?" on":""));b.innerHTML=esc(t[1])+(t[2]!==""?'<span class="n">'+t[2]+'</span>':'');
+    b.addEventListener("click",function(){PTAB=t[0];lsSet("op.ptab",t[0]);viewProject(id);});
+    tabs.appendChild(b);
+  });
+  v.appendChild(tabs);
+  var body=el("div");v.appendChild(body);
+  if(PTAB==="overview")projOverview(body,p);
+  else if(PTAB==="setups")projSetups(body,p);
+  else if(PTAB==="flows")projFlows(body,p);
+  else if(PTAB==="uat")projUat(body,p);
+  else projRaid(body,p);
+}
+
+function projOverview(v,p){
+  var k=el("div","kpis");
+  k.innerHTML=kpi("Overall",p.progress+"%",p.phase,p.rag==="green"?"good":p.rag==="amber"?"warn":"bad")
+    +kpi("Setup complete",setupPct(p)+"%",p.setups.filter(function(s){return s.st==="done";}).length+" of "+p.setups.length+" tasks")
+    +kpi("UAT pass rate",uatPct(p)+"%",p.uat.filter(function(u){return u.st!=="notrun";}).length+" of "+p.uat.length+" run")
+    +kpi("Open risks & issues",String(openRisks(p)),"of "+p.raid.length+" RAID items",openRisks(p)===0?"good":openRisks(p)<=2?"warn":"bad");
+  v.appendChild(k);
+  v.appendChild(sh("Scope"));
+  var sc=el("section","card");var scb=el("div");scb.style.padding="14px 16px";
+  scb.innerHTML='<p style="margin:0 0 10px;color:var(--muted);font-size:14px">'+esc(p.summary)+'</p>';
+  var mods=el("div","meta-row");p.modules.forEach(function(m){mods.appendChild(chipEl(MODULES[m[0]]+" "+m[1]+"%",m[1]>=80?"green":m[1]>=50?"amber":"red"));});
+  scb.appendChild(mods);sc.appendChild(scb);v.appendChild(sc);
+  // milestones
+  var ms=el("section","card");ms.appendChild(cardH("Milestones"));
+  var mr=el("div");mr.style.cssText="display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px";
+  p.milestones.forEach(function(m){
+    var c=el("span","chip "+(m[1]?"green":"grey"));c.innerHTML=(m[1]?"&#10003; ":"&#9675; ")+esc(m[0]);mr.appendChild(c);
+  });
+  ms.appendChild(mr);v.appendChild(ms);
+}
+function chipEl(t,c){var s=el("span","chip "+(c||""));s.textContent=t;return s;}
+
+function projSetups(v,p){
+  v.appendChild(sh("Module setups","what is configured, in progress or blocked"));
+  // group by module
+  var byM={};p.setups.forEach(function(s){(byM[s.m]=byM[s.m]||[]).push(s);});
+  Object.keys(byM).forEach(function(m){
+    var list=byM[m];var done=list.filter(function(s){return s.st==="done";}).length;
+    var sec=el("section","card");
+    var h=el("div","card-h");h.innerHTML='<b>'+esc(MODULES[m]||m)+'</b><span class="c">'+done+'/'+list.length+' done</span>';sec.appendChild(h);
+    list.forEach(function(s){
+      var row=el("div","row");
+      row.innerHTML='<span class="chip '+ST[s.st][0]+'"><span class="dot"></span>'+ST[s.st][1]+'</span><span class="nm">'+esc(s.task)+'</span><span class="who">'+esc(s.owner)+'</span>';
+      sec.appendChild(row);
+    });
+    v.appendChild(sec);
+  });
+}
+function projFlows(v,p){
+  v.appendChild(sh("Process flows","business processes documented for this project"));
+  var sec=el("section","card");
+  p.flows.forEach(function(f){
+    var row=el("div","row");
+    row.innerHTML='<span class="chip">'+esc(f.id)+'</span><span class="nm">'+esc(f.name)+'<small>'+esc(f.area)+'</small></span><span class="chip '+FST[f.st][0]+'">'+FST[f.st][1]+'</span>';
+    sec.appendChild(row);
+  });
+  if(!p.flows.length)sec.appendChild(el("div","row","No flows captured yet."));
+  v.appendChild(sec);
+}
+function projUat(v,p){
+  var run=p.uat.filter(function(u){return u.st!=="notrun";});
+  v.appendChild(sh("UAT","test scripts and their result"));
+  var tile=el("div");tile.style.cssText="margin-top:14px";
+  tile.innerHTML='<div class="barlbl"><span>Pass rate</span><span>'+uatPct(p)+'% · '+p.uat.filter(function(u){return u.st==="pass";}).length+' pass / '+p.uat.filter(function(u){return u.st==="fail";}).length+' fail / '+p.uat.filter(function(u){return u.st==="notrun";}).length+' not run</span></div>'+bar(uatPct(p),uatPct(p)>=80?"green":uatPct(p)>=60?"amber":"red");
+  v.appendChild(tile);
+  var sec=el("section","card");
+  var w=el("div","tablewrap");var tb=el("table");
+  tb.innerHTML='<thead><tr><th>ID</th><th>Script</th><th>Module</th><th>Tester</th><th>Result</th></tr></thead>';
+  var body=el("tbody");
+  p.uat.forEach(function(u){
+    var tr=el("tr");
+    tr.innerHTML='<td class="mono">'+esc(u.id)+'</td><td>'+esc(u.title)+'</td><td>'+esc(MODULES[u.m]||u.m)+'</td><td>'+esc(u.tester)+'</td><td><span class="chip '+UST[u.st][0]+'">'+UST[u.st][1]+'</span></td>';
+    body.appendChild(tr);
+  });
+  if(!p.uat.length)body.innerHTML='<tr><td colspan="5" style="color:var(--muted)">No UAT scripts yet.</td></tr>';
+  tb.appendChild(body);w.appendChild(tb);sec.appendChild(w);v.appendChild(sec);
+}
+function projRaid(v,p){
+  v.appendChild(sh("RAID","risks, actions, issues and decisions"));
+  var sec=el("section","card");
+  var w=el("div","tablewrap");var tb=el("table");
+  tb.innerHTML='<thead><tr><th>Type</th><th>Title</th><th>Severity</th><th>Owner</th><th>Status</th><th>Due</th></tr></thead>';
+  var body=el("tbody");
+  p.raid.forEach(function(r){
+    var tr=el("tr");
+    tr.innerHTML='<td><span class="chip '+RT[r.t][0]+'">'+RT[r.t][1]+'</span></td><td>'+esc(r.title)+'</td>'
+      +'<td><span class="chip '+(r.sev==="high"?"red":r.sev==="med"?"amber":"grey")+'">'+esc(r.sev)+'</span></td>'
+      +'<td>'+esc(r.owner)+'</td><td>'+esc(r.st)+'</td><td class="mono">'+esc(r.due)+'</td>';
+    body.appendChild(tr);
+  });
+  tb.appendChild(body);w.appendChild(tb);sec.appendChild(w);v.appendChild(sec);
+}
+
+/* cross-project rollups */
+function viewRollup(kind){
+  var v=$("#view");v.innerHTML="";
+  if(kind==="setups"){
+    v.appendChild(phead("Across all projects","Setup tracker","Module setup progress for every engagement."));
+    var sec=el("section","card");sec.appendChild(cardH("By project & module"));
+    PROJECTS.forEach(function(p){
+      var row=el("div","row");
+      row.innerHTML='<span class="ragdot" style="background:'+RAG[p.rag]+'"></span><span class="nm">'+esc(p.name)+'<small>'+p.modules.map(function(m){return m[0];}).join(" · ")+'</small></span>'
+        +'<span style="width:140px;flex:none">'+bar(setupPct(p),p.rag)+'</span><span class="who">'+setupPct(p)+'%</span>';
+      row.style.cursor="pointer";row.addEventListener("click",function(){PTAB="setups";lsSet("op.ptab","setups");go("p-"+p.id);});
+      sec.appendChild(row);
+    });
+    v.appendChild(sec);
+  } else {
+    v.appendChild(phead("Across all projects","UAT tracker","Test execution and pass rate for every engagement."));
+    var sec2=el("section","card");sec2.appendChild(cardH("By project"));
+    PROJECTS.forEach(function(p){
+      var run=p.uat.filter(function(u){return u.st!=="notrun";});
+      var row=el("div","row");
+      row.innerHTML='<span class="ragdot" style="background:'+RAG[p.rag]+'"></span><span class="nm">'+esc(p.name)+'<small>'+run.length+' of '+p.uat.length+' run · '+p.uat.filter(function(u){return u.st==="fail";}).length+' failing</small></span>'
+        +'<span style="width:140px;flex:none">'+bar(uatPct(p),uatPct(p)>=80?"green":uatPct(p)>=60?"amber":"red")+'</span><span class="who">'+uatPct(p)+'%</span>';
+      row.style.cursor="pointer";row.addEventListener("click",function(){PTAB="uat";lsSet("op.ptab","uat");go("p-"+p.id);});
+      sec2.appendChild(row);
+    });
+    v.appendChild(sec2);
+  }
+}
+
+/* knowledge base */
+var KBCAT=lsGet("op.kbcat","All");
+function viewKb(){
+  var v=$("#view");v.innerHTML="";
+  v.appendChild(phead("Knowledge base","What the practice knows","How-tos, decisions, known issues and SQL — searchable across every engagement."));
+  var cats=["All"].concat(Array.from(new Set(KB.map(function(a){return a.cat;}))));
+  var f=el("div","kbfilter");
+  cats.forEach(function(c){var b=el("button","kbf"+(KBCAT===c?" on":""),c);b.addEventListener("click",function(){KBCAT=c;lsSet("op.kbcat",c);viewKb();});f.appendChild(b);});
+  v.appendChild(f);
+  var g=el("div","kbgrid");
+  KB.filter(function(a){return KBCAT==="All"||a.cat===KBCAT;}).forEach(function(a){
+    var b=el("button","kbcard");
+    var first=(a.body.find(function(x){return x[0]==="p";})||["p",""])[1];
+    b.innerHTML='<div class="meta-row"><span class="chip accent">'+esc(a.cat)+'</span><span class="chip">'+esc(MODULES[a.module]||a.module)+'</span></div>'
+      +'<h3>'+esc(a.title)+'</h3><p>'+esc(first)+'</p><div class="m">'+esc(a.author)+' · updated '+esc(a.updated)+'</div>';
+    b.addEventListener("click",function(){go("a-"+a.id);});
+    g.appendChild(b);
+  });
+  v.appendChild(g);
+}
+function viewArticle(id){
+  var a=article(id);var v=$("#view");v.innerHTML="";
+  var back=el("button","back");back.innerHTML="&#8592; Knowledge base";back.addEventListener("click",function(){go("kb");});v.appendChild(back);
+  if(!a){v.appendChild(el("p",null,"Article not found."));return;}
+  var art=el("div","article");
+  var html='<div class="meta-row" style="margin-bottom:10px"><span class="chip accent">'+esc(a.cat)+'</span><span class="chip">'+esc(MODULES[a.module]||a.module)+'</span></div>';
+  html+='<h1>'+esc(a.title)+'</h1><div class="amiz">'+esc(a.author)+'<span>·</span>updated '+esc(a.updated)+'</div>';
+  a.body.forEach(function(blk){
+    if(blk[0]==="p")html+='<p>'+esc(blk[1])+'</p>';
+    else if(blk[0]==="h")html+='<h3>'+esc(blk[1])+'</h3>';
+    else if(blk[0]==="code")html+='<pre>'+esc(blk[1])+'</pre>';
+    else if(blk[0]==="ul")html+='<ul>'+blk[1].map(function(li){return '<li>'+esc(li)+'</li>';}).join("")+'</ul>';
+    else if(blk[0]==="ol")html+='<ol>'+blk[1].map(function(li){return '<li>'+esc(li)+'</li>';}).join("")+'</ol>';
+  });
+  html+='<div class="tags">'+a.tags.map(function(t){return '<span class="tag">#'+esc(t)+'</span>';}).join("")+'</div>';
+  art.innerHTML=html;v.appendChild(art);
+}
+
+/* ---------------- global search ---------------- */
+function buildIndex(){
+  var idx=[];
+  PROJECTS.forEach(function(p){
+    idx.push({cat:"Projects",label:p.name,sub:p.client,route:"p-"+p.id,hay:(p.name+" "+p.client+" "+p.phase).toLowerCase()});
+    p.setups.forEach(function(s){idx.push({cat:"Setups",label:s.task,sub:p.name,route:"p-"+p.id,tab:"setups",hay:(s.task+" "+p.name+" "+(MODULES[s.m]||s.m)).toLowerCase()});});
+    p.flows.forEach(function(f){idx.push({cat:"Flows",label:f.name,sub:p.name,route:"p-"+p.id,tab:"flows",hay:(f.name+" "+f.area+" "+p.name).toLowerCase()});});
+    p.uat.forEach(function(u){idx.push({cat:"UAT",label:u.title,sub:p.name+" · "+u.id,route:"p-"+p.id,tab:"uat",hay:(u.title+" "+u.id+" "+p.name).toLowerCase()});});
+  });
+  KB.forEach(function(a){idx.push({cat:"Knowledge base",label:a.title,sub:a.cat,route:"a-"+a.id,hay:(a.title+" "+a.cat+" "+a.tags.join(" ")).toLowerCase()});});
+  return idx;
+}
+var INDEX=buildIndex();
+function search(q){
+  var res=$("#gres");q=q.trim().toLowerCase();
+  if(!q){res.hidden=true;res.innerHTML="";return;}
+  var words=q.split(/\s+/);
+  var hits=INDEX.filter(function(it){return words.every(function(w){return it.hay.indexOf(w)!==-1;});}).slice(0,24);
+  if(!hits.length){res.hidden=false;res.innerHTML='<div class="gcat">No matches</div>';return;}
+  var byCat={};hits.forEach(function(h){(byCat[h.cat]=byCat[h.cat]||[]).push(h);});
+  res.innerHTML="";
+  ["Projects","Setups","Flows","UAT","Knowledge base"].forEach(function(cat){
+    if(!byCat[cat])return;
+    res.appendChild(el("div","gcat",cat));
+    byCat[cat].forEach(function(h){
+      var b=el("button");b.innerHTML='<span>'+esc(h.label)+'</span><span class="gk">'+esc(h.sub||"")+'</span>';
+      b.addEventListener("click",function(){
+        if(h.tab){PTAB=h.tab;lsSet("op.ptab",h.tab);}
+        $("#gq").value="";res.hidden=true;go(h.route);
+      });
+      res.appendChild(b);
+    });
+  });
+  res.hidden=false;
+}
+
+/* ---------------- rail + chrome ---------------- */
+function buildRail(){
+  $("#nvProj").textContent=PROJECTS.length;$("#nvKb").textContent=KB.length;
+  var rp=$("#railProjects");rp.innerHTML="";
+  PROJECTS.forEach(function(p){
+    var b=el("button","rail-proj");
+    b.innerHTML='<span class="dot" style="background:'+RAG[p.rag]+'"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.name)+'</span>';
+    b.addEventListener("click",function(){go("p-"+p.id);});
+    rp.appendChild(b);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".nav-item"),function(b){b.addEventListener("click",function(){go(b.dataset.route);});});
+}
+function closeNav(){$("#layout").classList.remove("nav-open");}
+function applyTheme(){
+  var th=lsGet("op.theme","");
+  if(th==="dark"||th==="light")document.documentElement.setAttribute("data-theme",th);else document.documentElement.removeAttribute("data-theme");
+  var dark=th==="dark"||(th===""&&window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches);
+  $("#theme").innerHTML=dark?"&#9728;":"&#9789;";
+}
+$("#theme").addEventListener("click",function(){
+  var cur=lsGet("op.theme","");var dark=cur==="dark"||(cur===""&&window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches);
+  lsSet("op.theme",dark?"light":"dark");applyTheme();
+});
+$("#hamb").addEventListener("click",function(){$("#layout").classList.toggle("nav-open");});
+$("#scrim").addEventListener("click",closeNav);
+$("#home").addEventListener("click",function(){go("dashboard");});
+$("#gq").addEventListener("input",function(e){search(e.target.value);});
+$("#gq").addEventListener("keydown",function(e){if(e.key==="Escape"){e.target.value="";search("");}});
+document.addEventListener("click",function(e){if(!e.target.closest(".gsearch"))$("#gres").hidden=true;});
+window.addEventListener("hashchange",route);
+applyTheme();buildRail();route();
+</script>
+
+</body>
+</html>
