@@ -1,0 +1,269 @@
+<!-- One project, in a tab of its own (the project record): its header, and its sections — Overview (figures, scope and
+     modules, the milestone rail, the health signal, the lessons that bear on it), Setups (by module), Flows, UAT and
+     RAID. A status is changed in place (a setup task, a UAT script, a RAID item) and kept on this PC; every tab follows. -->
+<div class="nx-page op-project">
+  <div class="nx-pagehead">
+    <div>
+      <button type="button" class="op-back" id="opBack" data-act="back" on-click="[[ $listeners.onAct ]]"><span class="oj-ux-ico-chevron-left" aria-hidden="true"></span>Projects</button>
+      <div class="nx-kicker"><oj-bind-text value="[[ $functions.head($variables.portfolio, $variables.id).client ]]"></oj-bind-text></div>
+      <h1 id="opProjectTitle"><oj-bind-text value="[[ $functions.head($variables.portfolio, $variables.id).name || $variables.name || 'Project' ]]"></oj-bind-text></h1>
+      <oj-bind-if test="[[ !!$functions.head($variables.portfolio, $variables.id).id ]]">
+        <div class="op-headchips" id="opProjectChips">
+          <span :class="[[ 'op-tag op-tag--rag op-tag--' + $functions.head($variables.portfolio, $variables.id).rag ]]"><span class="op-tag-dot" aria-hidden="true"></span><oj-bind-text value="[[ $functions.head($variables.portfolio, $variables.id).ragLabel ]]"></oj-bind-text></span>
+          <span class="op-tag"><oj-bind-text value="[[ $functions.head($variables.portfolio, $variables.id).phase ]]"></oj-bind-text></span>
+          <span class="op-tag"><oj-bind-text value="[[ 'Go-live ' + $functions.head($variables.portfolio, $variables.id).goLive ]]"></oj-bind-text></span>
+          <span class="op-tag"><oj-bind-text value="[[ 'Lead ' + $functions.head($variables.portfolio, $variables.id).lead ]]"></oj-bind-text></span>
+          <span class="op-tag"><oj-bind-text value="[[ $functions.head($variables.portfolio, $variables.id).pods ]]"></oj-bind-text></span>
+        </div>
+      </oj-bind-if>
+    </div>
+  </div>
+
+  <oj-bind-if test="[[ !$variables.portfolio && !$variables.error ]]">
+    <div class="op-loading"><span class="nx-spin" aria-hidden="true"></span>Reading the portfolio…</div>
+  </oj-bind-if>
+  <oj-bind-if test="[[ !!$variables.error ]]">
+    <div class="nx-error" id="opProjectError"><oj-bind-text value="[[ $variables.error ]]"></oj-bind-text></div>
+  </oj-bind-if>
+  <oj-bind-if test="[[ !!$variables.portfolio && !$functions.head($variables.portfolio, $variables.id).id ]]">
+    <div class="nx-card nx-empty" id="opProjectMissing">This project is not in the portfolio (any more). Close the tab, or open Projects.</div>
+  </oj-bind-if>
+
+  <oj-bind-if test="[[ !!$functions.head($variables.portfolio, $variables.id).id ]]">
+    <div class="op-tabs" role="tablist" aria-label="Sections" id="opSections">
+      <oj-bind-for-each data="[[ $functions.sections($variables.portfolio, $variables.id) ]]">
+        <template data-oj-as="sec">
+          <button type="button" role="tab" :id="[[ 'opSec-' + sec.data.key ]]" :class="[[ 'op-tab' + ($variables.section === sec.data.key ? ' op-tab--on' : '') ]]"
+            :aria-selected="[[ $variables.section === sec.data.key ? 'true' : 'false' ]]" data-act="section" :data-key="[[ sec.data.key ]]" on-click="[[ $listeners.onAct ]]">
+            <oj-bind-text value="[[ sec.data.label ]]"></oj-bind-text>
+            <oj-bind-if test="[[ sec.data.count !== '' ]]"><span class="op-tab-n"><oj-bind-text value="[[ sec.data.count ]]"></oj-bind-text></span></oj-bind-if>
+          </button>
+        </template>
+      </oj-bind-for-each>
+    </div>
+
+    <!-- ── Overview ── -->
+    <oj-bind-if test="[[ $variables.section === 'overview' ]]">
+      <div class="nx-kpis" id="opProjectKpis">
+        <oj-bind-for-each data="[[ $functions.overview($variables.portfolio, $variables.id).kpis ]]">
+          <template data-oj-as="k">
+            <button type="button" :class="[[ 'nx-kpi op-kpi--' + k.data.tone + (k.data.key === 'overall' ? ' op-kpi--static' : '') ]]" :id="[[ 'opPKpi-' + k.data.key ]]"
+              data-act="section" :data-key="[[ k.data.key === 'overall' ? 'overview' : k.data.key ]]" on-click="[[ $listeners.onAct ]]">
+              <span class="nx-kpi-label"><oj-bind-text value="[[ k.data.label ]]"></oj-bind-text></span>
+              <span class="nx-kpi-value"><oj-bind-text value="[[ k.data.value ]]"></oj-bind-text></span>
+              <span class="nx-kpi-note"><oj-bind-text value="[[ k.data.note ]]"></oj-bind-text></span>
+            </button>
+          </template>
+        </oj-bind-for-each>
+      </div>
+      <div class="op-cols">
+        <div>
+          <section class="nx-card" aria-labelledby="opScopeTitle">
+            <div class="nx-card-head"><h2 id="opScopeTitle">Scope</h2><span class="nx-note">modules and how far each is set up</span></div>
+            <div class="nx-card-pad">
+              <p class="op-scope" id="opScopeText"><oj-bind-text value="[[ $functions.head($variables.portfolio, $variables.id).summary ]]"></oj-bind-text></p>
+              <div class="op-mods" id="opModules">
+                <oj-bind-for-each data="[[ $functions.overview($variables.portfolio, $variables.id).modules ]]">
+                  <template data-oj-as="m">
+                    <div>
+                      <div class="op-barlbl"><span class="op-mod-name"><oj-bind-text value="[[ m.data.name ]]"></oj-bind-text></span><span><oj-bind-text value="[[ m.data.pct + '%' ]]"></oj-bind-text></span></div>
+                      <span class="op-bar"><span :class="[[ 'op-bar-fill op-bar-fill--' + m.data.tone ]]" :style="[[ { width: m.data.pct + '%' } ]]"></span></span>
+                    </div>
+                  </template>
+                </oj-bind-for-each>
+              </div>
+            </div>
+          </section>
+          <section class="nx-card" aria-labelledby="opMsTitle">
+            <div class="nx-card-head"><h2 id="opMsTitle">Milestones</h2><span class="nx-note">done, next, later</span></div>
+            <div class="op-ms" id="opMilestones">
+              <oj-bind-for-each data="[[ $functions.milestones($variables.portfolio, $variables.id) ]]">
+                <template data-oj-as="ms">
+                  <div :class="[[ 'op-ms-step op-ms-step--' + ms.data.state ]]">
+                    <span class="op-ms-dot" aria-hidden="true"><oj-bind-if test="[[ ms.data.state === 'done' ]]"><span class="oj-ux-ico-check"></span></oj-bind-if></span>
+                    <span><oj-bind-text value="[[ ms.data.name ]]"></oj-bind-text></span>
+                  </div>
+                </template>
+              </oj-bind-for-each>
+            </div>
+          </section>
+        </div>
+        <div>
+          <section class="nx-card" aria-labelledby="opSigTitle" id="opSignal">
+            <div class="nx-card-head"><h2 id="opSigTitle">Health signal</h2><span class="nx-note">what its own figures say</span></div>
+            <div class="op-sigcard">
+              <div class="op-sigcard-top">
+                <span :class="[[ 'op-sigcard-badge op-sigcard-badge--' + $functions.overview($variables.portfolio, $variables.id).signal.rag ]]" aria-hidden="true">
+                  <span :class="[[ $functions.overview($variables.portfolio, $variables.id).signal.icon ]]"></span></span>
+                <span class="op-sigcard-title" id="opSigText"><oj-bind-text value="[[ $functions.overview($variables.portfolio, $variables.id).signal.text ]]"></oj-bind-text></span>
+              </div>
+              <oj-bind-if test="[[ $functions.overview($variables.portfolio, $variables.id).signal.reasons.length > 0 ]]">
+                <ul id="opSigReasons">
+                  <oj-bind-for-each data="[[ $functions.overview($variables.portfolio, $variables.id).signal.reasons ]]">
+                    <template data-oj-as="r"><li><oj-bind-text value="[[ r.data ]]"></oj-bind-text></li></template>
+                  </oj-bind-for-each>
+                </ul>
+              </oj-bind-if>
+              <p class="op-sigcard-foot">From its open risks and issues, overdue items, blocked setups, UAT pass rate and how near go-live is.</p>
+            </div>
+          </section>
+          <section class="nx-card" aria-labelledby="opLessonsTitle" id="opLessons">
+            <div class="nx-card-head"><h2 id="opLessonsTitle">Lessons that may help</h2><span class="nx-note">from the knowledge base</span></div>
+            <div class="op-list">
+              <oj-bind-for-each data="[[ $functions.overview($variables.portfolio, $variables.id).lessons ]]">
+                <template data-oj-as="l">
+                  <button type="button" class="op-lesson" data-act="article" :data-key="[[ l.data.id ]]" :data-name="[[ l.data.title ]]" on-click="[[ $listeners.onAct ]]">
+                    <span class="oj-ux-ico-lightbulb op-lesson-icon" aria-hidden="true"></span>
+                    <span class="op-row-main">
+                      <span class="op-row-title"><oj-bind-text value="[[ l.data.title ]]"></oj-bind-text></span>
+                      <span class="op-row-sub"><oj-bind-text value="[[ l.data.cat + ' · ' + l.data.forText ]]"></oj-bind-text></span>
+                    </span>
+                  </button>
+                </template>
+              </oj-bind-for-each>
+              <oj-bind-if test="[[ $functions.overview($variables.portfolio, $variables.id).lessons.length === 0 ]]">
+                <div class="nx-empty" id="opLessonsEmpty">Nothing in the knowledge base bears on its open risks or failing scripts yet — a gap worth writing up.</div>
+              </oj-bind-if>
+            </div>
+          </section>
+        </div>
+      </div>
+    </oj-bind-if>
+
+    <!-- ── Setups: by module, each status changed in place ── -->
+    <oj-bind-if test="[[ $variables.section === 'setups' ]]">
+      <div class="op-sech"><h2>Module setups</h2><span class="nx-note">what is configured, in progress or blocked — change a status in place</span></div>
+      <oj-bind-for-each data="[[ $functions.setupGroups($variables.portfolio, $variables.id) ]]">
+        <template data-oj-as="g">
+          <section class="nx-card" :id="[[ 'opSetups-' + g.data.m ]]">
+            <div class="nx-card-head"><h2><oj-bind-text value="[[ g.data.name ]]"></oj-bind-text></h2><span class="nx-note"><oj-bind-text value="[[ g.data.count ]]"></oj-bind-text></span></div>
+            <div class="op-list">
+              <oj-bind-for-each data="[[ g.data.items ]]">
+                <template data-oj-as="s">
+                  <div class="op-row">
+                    <select :class="[[ 'op-select op-select--' + s.data.tone ]]" data-kind="setups" :data-item="[[ s.data.id ]]" on-change="[[ $listeners.onStatus ]]" :aria-label="[[ 'Status of ' + s.data.task ]]">
+                      <option value="todo" :selected="[[ s.data.st === 'todo' ]]">Not started</option>
+                      <option value="wip" :selected="[[ s.data.st === 'wip' ]]">In progress</option>
+                      <option value="blocked" :selected="[[ s.data.st === 'blocked' ]]">Blocked</option>
+                      <option value="done" :selected="[[ s.data.st === 'done' ]]">Done</option>
+                    </select>
+                    <span class="op-row-main">
+                      <span class="op-row-title"><oj-bind-text value="[[ s.data.task ]]"></oj-bind-text></span>
+                      <oj-bind-if test="[[ !!$functions.edited($variables.changed, 'setups', $variables.id, s.data.id) ]]">
+                        <span class="op-edited"><oj-bind-text value="[[ $functions.edited($variables.changed, 'setups', $variables.id, s.data.id) ]]"></oj-bind-text></span>
+                      </oj-bind-if>
+                    </span>
+                    <span class="op-row-who"><oj-bind-text value="[[ s.data.owner ]]"></oj-bind-text></span>
+                  </div>
+                </template>
+              </oj-bind-for-each>
+            </div>
+          </section>
+        </template>
+      </oj-bind-for-each>
+      <oj-bind-if test="[[ $functions.setupGroups($variables.portfolio, $variables.id).length === 0 ]]">
+        <div class="nx-card nx-empty">No setup tasks yet.</div>
+      </oj-bind-if>
+    </oj-bind-if>
+
+    <!-- ── Flows ── -->
+    <oj-bind-if test="[[ $variables.section === 'flows' ]]">
+      <div class="op-sech"><h2>Process flows</h2><span class="nx-note">business processes documented for this project</span></div>
+      <section class="nx-card">
+        <div class="op-gridwrap"><div class="nx-grid" id="opFlows" role="table" aria-label="Process flows">
+          <div class="nx-row nx-row--head op-grid-flows" role="row"><span role="columnheader">ID</span><span role="columnheader">Flow</span><span role="columnheader">Area</span><span role="columnheader">Status</span></div>
+          <oj-bind-for-each data="[[ $functions.flows($variables.portfolio, $variables.id) ]]">
+            <template data-oj-as="f">
+              <div class="nx-row op-grid-flows" role="row">
+                <span class="op-cell-mono" role="cell"><oj-bind-text value="[[ f.data.id ]]"></oj-bind-text></span>
+                <span class="nx-cell-main" role="cell"><oj-bind-text value="[[ f.data.name ]]"></oj-bind-text></span>
+                <span class="nx-muted" role="cell"><oj-bind-text value="[[ f.data.area ]]"></oj-bind-text></span>
+                <span role="cell"><span :class="[[ 'op-tag op-tag--' + f.data.tone ]]"><oj-bind-text value="[[ f.data.label ]]"></oj-bind-text></span></span>
+              </div>
+            </template>
+          </oj-bind-for-each>
+        </div></div>
+        <oj-bind-if test="[[ $functions.flows($variables.portfolio, $variables.id).length === 0 ]]"><div class="nx-empty">No flows captured yet.</div></oj-bind-if>
+      </section>
+    </oj-bind-if>
+
+    <!-- ── UAT: the pass rate, and each script's result changed in place; a failing one shows its lesson ── -->
+    <oj-bind-if test="[[ $variables.section === 'uat' ]]">
+      <div class="op-sech"><h2>UAT</h2><span class="nx-note">test scripts and their result — change a result in place</span></div>
+      <div class="op-prog" id="opUatSummary">
+        <div class="op-barlbl"><span>Pass rate</span><span><oj-bind-text value="[[ $functions.uatSummary($variables.portfolio, $variables.id).text ]]"></oj-bind-text></span></div>
+        <span class="op-bar"><span :class="[[ 'op-bar-fill op-bar-fill--' + $functions.uatSummary($variables.portfolio, $variables.id).tone ]]" :style="[[ { width: $functions.uatSummary($variables.portfolio, $variables.id).pct + '%' } ]]"></span></span>
+      </div>
+      <section class="nx-card">
+        <div class="op-gridwrap"><div class="nx-grid" id="opUat" role="table" aria-label="UAT scripts">
+          <div class="nx-row nx-row--head op-grid-uat" role="row"><span role="columnheader">ID</span><span role="columnheader">Script</span><span role="columnheader">Module</span><span role="columnheader">Tester</span><span role="columnheader">Result</span></div>
+          <oj-bind-for-each data="[[ $functions.uatRows($variables.portfolio, $variables.id) ]]">
+            <template data-oj-as="u">
+              <div class="nx-row op-grid-uat" role="row">
+                <span class="op-cell-mono" role="cell"><oj-bind-text value="[[ u.data.id ]]"></oj-bind-text></span>
+                <span role="cell">
+                  <span class="nx-cell-main"><oj-bind-text value="[[ u.data.title ]]"></oj-bind-text></span>
+                  <oj-bind-if test="[[ !!$functions.edited($variables.changed, 'uat', $variables.id, u.data.id) ]]">
+                    <span class="op-edited"><oj-bind-text value="[[ $functions.edited($variables.changed, 'uat', $variables.id, u.data.id) ]]"></oj-bind-text></span>
+                  </oj-bind-if>
+                  <oj-bind-if test="[[ u.data.help.length > 0 ]]">
+                    <span class="op-cell-help"><button type="button" class="op-lessonlink" data-act="article" :data-key="[[ u.data.help[0].id ]]" :data-name="[[ u.data.help[0].title ]]" on-click="[[ $listeners.onAct ]]">
+                      <span class="oj-ux-ico-lightbulb" aria-hidden="true"></span><span class="op-lessonlink-text"><oj-bind-text value="[[ 'Lesson: ' + u.data.help[0].title ]]"></oj-bind-text></span></button></span>
+                  </oj-bind-if>
+                </span>
+                <span class="nx-muted" role="cell"><oj-bind-text value="[[ u.data.module ]]"></oj-bind-text></span>
+                <span role="cell"><oj-bind-text value="[[ u.data.tester ]]"></oj-bind-text></span>
+                <span role="cell">
+                  <select :class="[[ 'op-select op-select--' + u.data.tone ]]" data-kind="uat" :data-item="[[ u.data.id ]]" on-change="[[ $listeners.onStatus ]]" :aria-label="[[ 'Result of ' + u.data.id ]]">
+                    <option value="notrun" :selected="[[ u.data.st === 'notrun' ]]">Not run</option>
+                    <option value="pass" :selected="[[ u.data.st === 'pass' ]]">Pass</option>
+                    <option value="fail" :selected="[[ u.data.st === 'fail' ]]">Fail</option>
+                    <option value="blocked" :selected="[[ u.data.st === 'blocked' ]]">Blocked</option>
+                  </select>
+                </span>
+              </div>
+            </template>
+          </oj-bind-for-each>
+        </div></div>
+        <oj-bind-if test="[[ $functions.uatRows($variables.portfolio, $variables.id).length === 0 ]]"><div class="nx-empty" id="opUatEmpty">No UAT scripts yet.</div></oj-bind-if>
+      </section>
+    </oj-bind-if>
+
+    <!-- ── RAID: risks, actions, issues, decisions; open or closed in place; an open risk shows its lesson ── -->
+    <oj-bind-if test="[[ $variables.section === 'raid' ]]">
+      <div class="op-sech"><h2>RAID</h2><span class="nx-note">risks, actions, issues and decisions — open or close one in place</span></div>
+      <section class="nx-card">
+        <div class="op-gridwrap"><div class="nx-grid" id="opRaid" role="table" aria-label="RAID log">
+          <div class="nx-row nx-row--head op-grid-raid" role="row"><span role="columnheader">Type</span><span role="columnheader">Title</span><span role="columnheader">Severity</span><span role="columnheader">Owner</span><span role="columnheader">Status</span><span role="columnheader">Due</span></div>
+          <oj-bind-for-each data="[[ $functions.raidRows($variables.portfolio, $variables.id) ]]">
+            <template data-oj-as="r">
+              <div class="nx-row op-grid-raid" role="row">
+                <span role="cell"><span :class="[[ 'op-tag op-tag--' + r.data.typeTone ]]"><oj-bind-text value="[[ r.data.type ]]"></oj-bind-text></span></span>
+                <span role="cell">
+                  <span class="nx-cell-main"><oj-bind-text value="[[ r.data.title ]]"></oj-bind-text></span>
+                  <oj-bind-if test="[[ !!$functions.edited($variables.changed, 'raid', $variables.id, r.data.id) ]]">
+                    <span class="op-edited"><oj-bind-text value="[[ $functions.edited($variables.changed, 'raid', $variables.id, r.data.id) ]]"></oj-bind-text></span>
+                  </oj-bind-if>
+                  <oj-bind-if test="[[ r.data.help.length > 0 ]]">
+                    <span class="op-cell-help"><button type="button" class="op-lessonlink" data-act="article" :data-key="[[ r.data.help[0].id ]]" :data-name="[[ r.data.help[0].title ]]" on-click="[[ $listeners.onAct ]]">
+                      <span class="oj-ux-ico-lightbulb" aria-hidden="true"></span><span class="op-lessonlink-text"><oj-bind-text value="[[ 'Lesson: ' + r.data.help[0].title ]]"></oj-bind-text></span></button></span>
+                  </oj-bind-if>
+                </span>
+                <span role="cell"><span :class="[[ 'op-tag op-tag--' + r.data.sevTone ]]"><oj-bind-text value="[[ r.data.sevLabel ]]"></oj-bind-text></span></span>
+                <span role="cell"><oj-bind-text value="[[ r.data.owner ]]"></oj-bind-text></span>
+                <span role="cell">
+                  <select :class="[[ 'op-select op-select--' + (r.data.st === 'open' ? 'amber' : 'green') ]]" data-kind="raid" :data-item="[[ r.data.id ]]" on-change="[[ $listeners.onStatus ]]" :aria-label="[[ 'Status of ' + r.data.title ]]">
+                    <option value="open" :selected="[[ r.data.st === 'open' ]]">Open</option>
+                    <option value="closed" :selected="[[ r.data.st === 'closed' ]]">Closed</option>
+                  </select>
+                </span>
+                <span role="cell" :class="[[ 'op-cell-mono' + (r.data.late ? ' op-late' : '') ]]"><oj-bind-text value="[[ r.data.dueText ]]"></oj-bind-text></span>
+              </div>
+            </template>
+          </oj-bind-for-each>
+        </div></div>
+        <oj-bind-if test="[[ $functions.raidRows($variables.portfolio, $variables.id).length === 0 ]]"><div class="nx-empty">No RAID items yet.</div></oj-bind-if>
+      </section>
+    </oj-bind-if>
+  </oj-bind-if>
+</div>

@@ -1,0 +1,282 @@
+{
+  "description": "Oracle Practice's shell (Build.Rite's shell): the top bar (the brand, the search box, your changes, you), the menu with the projects under it, and the tabs.",
+  "variables": {
+    "tabs": {
+      "type": "vb/ArrayDataProvider2",
+      "defaultValue": {
+        "itemType": "TabType",
+        "keyAttributes": "id"
+      },
+      "description": "The switcher's items, one per open tab (id, name, flow, page, params). Changed only through shellTabs.apply (mutation events), never replaced, so open tabs keep their pages."
+    },
+    "tabList": {
+      "type": "any[]",
+      "defaultValue": [],
+      "description": "The tab strip, in order: { id, title, icon, navId, pinned }."
+    },
+    "currentTab": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "navCollapsed": {
+      "type": "boolean",
+      "defaultValue": false,
+      "description": "Menu shown as icons only (kept in this browser)."
+    },
+    "navOpen": {
+      "type": "boolean",
+      "defaultValue": false,
+      "description": "Menu shown over the content on a narrow window."
+    },
+    "portfolio": {
+      "type": "any",
+      "defaultValue": null,
+      "description": "The portfolio (practiceStore.load): the projects under the menu, the menu's counts, and what the search box searches."
+    },
+    "edits": {
+      "type": "number",
+      "defaultValue": 0,
+      "description": "How many status changes are kept on this PC (the top bar's pill; Reset in your menu)."
+    },
+    "query": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "results": {
+      "type": "any[]",
+      "defaultValue": [],
+      "description": "The search list, in order: a heading per group ({ type: head }) and its matches ({ type: row, n, label, sub, hint, open }); n numbers the ones that can be chosen."
+    },
+    "resultIndex": {
+      "type": "number",
+      "defaultValue": 0,
+      "description": "The n of the match chosen (arrow keys)."
+    },
+    "showResults": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "search": {
+      "type": "any",
+      "defaultValue": {
+        "count": 0,
+        "forQuery": "",
+        "foot": ""
+      },
+      "description": "The search: how many matches can be chosen, the words they are for, and the foot (searchChain)."
+    },
+    "colours": {
+      "type": "any",
+      "defaultValue": {
+        "theme": "navy",
+        "menu": "dark"
+      },
+      "description": "Your colours: the theme and the menu dark or light (resources/js/theme.js), kept on this computer."
+    },
+    "profileOpen": {
+      "type": "boolean",
+      "defaultValue": false,
+      "description": "The menu under your name: who you are, your colours, your changes."
+    },
+    "tabMenuOpen": {
+      "type": "boolean",
+      "defaultValue": false
+    },
+    "toast": {
+      "type": "any",
+      "defaultValue": {
+        "message": "",
+        "tone": "info",
+        "seq": 0
+      }
+    },
+    "open": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromUrl",
+      "description": "Deep link: ?open=<menu id> opens that screen; ?open=project&id=gulf-scm opens a record."
+    },
+    "id": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromUrl"
+    },
+    "shellReady": {
+      "type": "boolean",
+      "defaultValue": false,
+      "description": "True once the tabs kept from last time (or the Dashboard) are open."
+    }
+  },
+  "types": {
+    "TabType": {
+      "id": "string",
+      "name": "string",
+      "flow": "string",
+      "page": "string",
+      "params": "object",
+      "title": "string",
+      "icon": "string",
+      "navId": "string",
+      "pinned": "boolean"
+    }
+  },
+  "events": {
+    "shellRequest": {
+      "description": "From a screen in a tab, through resources/js/shellBus.js: open a screen or record, rename or close a tab, show a toast.",
+      "payloadType": {
+        "action": "string",
+        "navId": "string",
+        "record": "string",
+        "params": "object",
+        "id": "string",
+        "title": "string",
+        "message": "string",
+        "tone": "string",
+        "act": "object"
+      }
+    },
+    "dismiss": {
+      "description": "Escape: closes the open popup.",
+      "payloadType": "object"
+    },
+    "searchAway": {
+      "description": "From the page module: a click outside the search box and its list, which closes the list.",
+      "payloadType": "object"
+    },
+    "portfolioChanged": {
+      "description": "From the page module: a status changed in a tab, or was reset (practiceStore), so the menu and the search read the portfolio again.",
+      "payloadType": "object"
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        { "chain": "themeChain" },
+        { "chain": "shellEnterChain" },
+        { "chain": "portfolioChain" }
+      ]
+    },
+    "shellRequest": {
+      "chains": [
+        { "chain": "shellRequestChain", "parameters": { "request": "{{ $event }}" } }
+      ]
+    },
+    "portfolioChanged": {
+      "chains": [
+        { "chain": "portfolioChain" }
+      ]
+    },
+    "dismiss": {
+      "chains": [
+        { "chain": "dismissChain" }
+      ]
+    },
+    "onNav": {
+      "chains": [
+        { "chain": "openChain", "parameters": { "navId": "{{ $event.currentTarget.dataset.navId }}" } }
+      ]
+    },
+    "onRailProject": {
+      "chains": [
+        { "chain": "railChain", "parameters": { "id": "{{ $event.currentTarget.dataset.id }}", "name": "{{ $event.currentTarget.dataset.name }}" } }
+      ]
+    },
+    "onTab": {
+      "chains": [
+        { "chain": "showTabChain", "parameters": { "id": "{{ $event.currentTarget.dataset.id }}" } }
+      ]
+    },
+    "onTabClose": {
+      "chains": [
+        { "chain": "closeTabChain", "parameters": { "id": "{{ $event.currentTarget.dataset.id }}" } }
+      ]
+    },
+    "onTabAux": {
+      "chains": [
+        { "chain": "closeTabChain", "parameters": { "id": "{{ $event.button === 1 ? $event.currentTarget.dataset.id : '' }}" } }
+      ]
+    },
+    "onTabMenu": {
+      "chains": [
+        { "chain": "tabMenuChain", "parameters": { "action": "{{ $event.currentTarget.dataset.action }}" } }
+      ]
+    },
+    "toggleNav": {
+      "chains": [
+        { "chain": "navChain" }
+      ]
+    },
+    "onCommandInput": {
+      "chains": [
+        { "chain": "commandChain", "parameters": { "text": "{{ $event.target.value }}" } }
+      ]
+    },
+    "onCommandKey": {
+      "chains": [
+        { "chain": "commandKeyChain", "parameters": { "key": "{{ $event.key }}" } }
+      ]
+    },
+    "onCommandFocus": {
+      "chains": [
+        { "chain": "searchFocusChain" }
+      ]
+    },
+    "onResult": {
+      "chains": [
+        { "chain": "resultChain", "parameters": { "index": "{{ $event.currentTarget.dataset.index }}" } }
+      ]
+    },
+    "searchAway": {
+      "chains": [
+        { "chain": "searchCloseChain" }
+      ]
+    },
+    "onTheme": {
+      "chains": [
+        { "chain": "themeChain", "parameters": { "theme": "{{ $event.currentTarget.dataset.theme }}", "menu": "{{ $event.currentTarget.dataset.menu }}" } }
+      ]
+    },
+    "onProfile": {
+      "chains": [
+        { "chain": "profileChain" }
+      ]
+    },
+    "onReset": {
+      "chains": [
+        { "chain": "resetChain" }
+      ]
+    },
+    "onToastClose": {
+      "chains": [
+        { "chain": "toastChain", "parameters": { "message": "" } }
+      ]
+    },
+    "onBackdrop": {
+      "chains": [
+        { "chain": "dismissChain" }
+      ]
+    },
+    "onToastAct": {
+      "chains": [
+        { "chain": "openChain", "parameters": { "navId": "{{ $event.currentTarget.dataset.nav }}" } },
+        { "chain": "toastChain", "parameters": { "message": "" } }
+      ]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-vb-switcher": {
+        "path": "vb/components/oj-vb-switcher/loader"
+      },
+      "oj-bind-for-each": {
+        "path": "ojs/ojknockout"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojknockout"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojknockout"
+      }
+    }
+  }
+}

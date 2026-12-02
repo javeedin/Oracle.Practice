@@ -1,0 +1,107 @@
+<!-- Practice → Dashboard (the first screen, pinned): the practice's four figures (each opens what it summarises), every
+     project by delivery health with its health signal (what its own figures say, beside the RAG it is declared at), and
+     the open risks and issues across the practice, each with the lesson from the knowledge base that bears on it. -->
+<div class="nx-page op-dash">
+  <div class="nx-pagehead">
+    <div>
+      <div class="nx-kicker">Practice overview</div>
+      <h1 id="opDashTitle">Governance dashboard</h1>
+      <div class="nx-sub">Every Oracle Fusion engagement, its health and what needs attention.</div>
+    </div>
+    <div class="nx-actions">
+      <button type="button" class="nx-btn" id="opDashProjects" data-act="screen" data-key="projects" on-click="[[ $listeners.onAct ]]"><span class="oj-ux-ico-folder" aria-hidden="true"></span>All projects</button>
+      <button type="button" class="nx-btn" id="opDashKb" data-act="screen" data-key="kb" on-click="[[ $listeners.onAct ]]"><span class="oj-ux-ico-book" aria-hidden="true"></span>Knowledge base</button>
+    </div>
+  </div>
+
+  <oj-bind-if test="[[ !$variables.portfolio && !$variables.error ]]">
+    <div class="op-loading" id="opDashLoading"><span class="nx-spin" aria-hidden="true"></span>Reading the portfolio…</div>
+  </oj-bind-if>
+  <oj-bind-if test="[[ !!$variables.error ]]">
+    <div class="nx-error" id="opDashError"><oj-bind-text value="[[ $variables.error ]]"></oj-bind-text></div>
+  </oj-bind-if>
+
+  <oj-bind-if test="[[ !!$variables.portfolio ]]">
+    <div class="nx-kpis" id="opKpis">
+      <oj-bind-for-each data="[[ $functions.kpis($variables.portfolio) ]]">
+        <template data-oj-as="k">
+          <button type="button" :class="[[ 'nx-kpi op-kpi--' + k.data.tone ]]" :id="[[ 'opKpi-' + k.data.key ]]" data-act="kpi" :data-key="[[ k.data.key ]]" on-click="[[ $listeners.onAct ]]">
+            <span class="nx-kpi-label"><oj-bind-text value="[[ k.data.label ]]"></oj-bind-text></span>
+            <span class="nx-kpi-value"><oj-bind-text value="[[ k.data.value ]]"></oj-bind-text></span>
+            <span class="nx-kpi-note"><oj-bind-text value="[[ k.data.note ]]"></oj-bind-text></span>
+          </button>
+        </template>
+      </oj-bind-for-each>
+    </div>
+
+    <div class="op-sech"><h2>Projects</h2><span class="nx-note">by delivery health, with what their own figures signal</span></div>
+    <div class="op-pgrid" id="opDashCards">
+      <oj-bind-for-each data="[[ $functions.cards($variables.portfolio) ]]">
+        <template data-oj-as="c">
+          <button type="button" :class="[[ c.data.cls ]]" :id="[[ 'opCard-' + c.data.id ]]" data-act="project" :data-key="[[ c.data.id ]]" :data-name="[[ c.data.name ]]" on-click="[[ $listeners.onAct ]]">
+            <span class="op-pcard-rag" aria-hidden="true"></span>
+            <span class="op-pcard-body">
+              <span class="op-pcard-top">
+                <span class="op-pcard-name"><oj-bind-text value="[[ c.data.name ]]"></oj-bind-text></span>
+                <span :class="[[ 'op-ragdot op-ragdot--' + c.data.rag ]]" :title="[[ c.data.ragLabel ]]"></span>
+              </span>
+              <span class="op-pcard-client"><oj-bind-text value="[[ c.data.client ]]"></oj-bind-text></span>
+              <span class="op-meta">
+                <span class="op-tag op-tag--accent"><oj-bind-text value="[[ c.data.phase ]]"></oj-bind-text></span>
+                <span class="op-tag"><oj-bind-text value="[[ 'Go-live ' + c.data.goLive ]]"></oj-bind-text></span>
+              </span>
+              <span class="op-prog">
+                <span class="op-barlbl"><span>Overall</span><span><oj-bind-text value="[[ c.data.progress + '%' ]]"></oj-bind-text></span></span>
+                <span class="op-bar"><span :class="[[ 'op-bar-fill op-bar-fill--' + c.data.rag ]]" :style="[[ { width: c.data.progress + '%' } ]]"></span></span>
+              </span>
+              <span class="op-pcard-figs">
+                <span>Setup <b><oj-bind-text value="[[ c.data.setup + '%' ]]"></oj-bind-text></b></span>
+                <span>UAT <b><oj-bind-text value="[[ c.data.uat + '%' ]]"></oj-bind-text></b></span>
+                <span><b><oj-bind-text value="[[ c.data.open ]]"></oj-bind-text></b> open</span>
+                <span><oj-bind-text value="[[ c.data.lead ]]"></oj-bind-text></span>
+              </span>
+              <span :class="[[ c.data.signalClass ]]" :title="[[ c.data.signal.why ]]">
+                <span :class="[[ c.data.signal.icon + ' op-signal-icon' ]]" aria-hidden="true"></span>
+                <oj-bind-text value="[[ c.data.signal.text ]]"></oj-bind-text>
+              </span>
+            </span>
+          </button>
+        </template>
+      </oj-bind-for-each>
+    </div>
+
+    <section class="nx-card" id="opAttention" aria-labelledby="opAttTitle">
+      <div class="nx-card-head"><h2 id="opAttTitle">Needs attention</h2><span class="nx-note">open risks &amp; issues across the practice, with the lessons that bear on them</span></div>
+      <div class="op-list" id="opAttList">
+        <oj-bind-for-each data="[[ $functions.attention($variables.portfolio) ]]">
+          <template data-oj-as="a">
+            <div class="op-att">
+              <button type="button" class="op-row op-row--click" data-act="risk" :data-key="[[ a.data.project ]]" :data-name="[[ a.data.projectName ]]" on-click="[[ $listeners.onAct ]]">
+                <span :class="[[ 'op-ragdot op-ragdot--' + a.data.sevTone ]]" :title="[[ a.data.sevLabel + ' severity' ]]"></span>
+                <span class="op-row-main">
+                  <span class="op-row-title"><oj-bind-text value="[[ a.data.title ]]"></oj-bind-text></span>
+                  <span class="op-row-sub"><oj-bind-text value="[[ a.data.projectName + ' · ' + a.data.owner + ' · due ' + a.data.due ]]"></oj-bind-text><oj-bind-if test="[[ a.data.late ]]"><span class="op-late"><oj-bind-text value="[[ ' · ' + a.data.when ]]"></oj-bind-text></span></oj-bind-if></span>
+                </span>
+                <span :class="[[ 'op-tag op-tag--' + a.data.typeTone ]]"><oj-bind-text value="[[ a.data.type ]]"></oj-bind-text></span>
+              </button>
+              <oj-bind-if test="[[ a.data.help.length > 0 ]]">
+                <button type="button" class="op-lessonlink" data-act="article" :data-key="[[ a.data.help[0].id ]]" :data-name="[[ a.data.help[0].title ]]" on-click="[[ $listeners.onAct ]]"
+                  :title="[[ 'From the knowledge base: ' + a.data.help[0].title ]]">
+                  <span class="oj-ux-ico-lightbulb" aria-hidden="true"></span><span class="op-lessonlink-text"><oj-bind-text value="[[ 'Lesson: ' + a.data.help[0].title ]]"></oj-bind-text></span>
+                </button>
+              </oj-bind-if>
+            </div>
+          </template>
+        </oj-bind-for-each>
+        <oj-bind-if test="[[ $functions.attention($variables.portfolio).length === 0 ]]">
+          <div class="nx-empty" id="opAttEmpty">Nothing open — all clear.</div>
+        </oj-bind-if>
+      </div>
+    </section>
+
+    <div class="op-proto" id="opProtoNote"><span class="oj-ux-ico-information" aria-hidden="true"></span>
+      <div><b>Sample data.</b> The portfolio shipped with the app shapes the design; a status you change on a project is kept on this
+        computer. In production this reads your real projects and links the Setups checklist, Process Flows, UAT and the FDD library.</div>
+    </div>
+  </oj-bind-if>
+</div>

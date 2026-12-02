@@ -1,0 +1,64 @@
+{
+  "description": "Practice → Projects (Oracle Practice): every engagement as a card, filtered by health or signals and by words; each opens in a tab of its own (the project record).",
+  "navigation": {
+    "embeddable": "enabled"
+  },
+  "variables": {
+    "portfolio": {
+      "type": "any",
+      "defaultValue": null,
+      "description": "The portfolio (practiceStore.load), read again whenever a status changes in any tab."
+    },
+    "error": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "fRag": {
+      "type": "string",
+      "defaultValue": "all",
+      "description": "The health filter: all, red, amber, green, or differs (the health signal says something else than the declared RAG)."
+    },
+    "fText": {
+      "type": "string",
+      "defaultValue": "",
+      "description": "Projects filtered by their name, client, phase or lead."
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        { "chain": "loadChain" }
+      ]
+    },
+    "onAct": {
+      "chains": [
+        {
+          "chain": "actChain",
+          "parameters": {
+            "act": "{{ $event.currentTarget.dataset.act }}",
+            "key": "{{ $event.currentTarget.dataset.key || '' }}",
+            "name": "{{ $event.currentTarget.dataset.name || '' }}"
+          }
+        }
+      ]
+    },
+    "onField": {
+      "chains": [
+        {
+          "chain": "setChain",
+          "parameters": {
+            "field": "{{ $event.currentTarget.dataset.field }}",
+            "value": "{{ $event.currentTarget.value }}"
+          }
+        }
+      ]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-bind-for-each": { "path": "ojs/ojknockout" },
+      "oj-bind-if": { "path": "ojs/ojknockout" },
+      "oj-bind-text": { "path": "ojs/ojknockout" }
+    }
+  }
+}

@@ -1,0 +1,100 @@
+<!-- One knowledge base article, in a tab of its own (the article record): its text, and beside it where the practice has
+     hit what it is about (open risks, issues and failing scripts it bears on), the projects it applies to, and see also. -->
+<div class="nx-page op-articlepage">
+  <div class="nx-pagehead">
+    <div>
+      <button type="button" class="op-back" id="opArticleBack" data-act="back" on-click="[[ $listeners.onAct ]]"><span class="oj-ux-ico-chevron-left" aria-hidden="true"></span>Knowledge base</button>
+      <div class="nx-kicker"><oj-bind-text value="[[ $functions.head($variables.portfolio, $variables.id).kicker ]]"></oj-bind-text></div>
+      <h1 id="opArticleTitle"><oj-bind-text value="[[ $functions.head($variables.portfolio, $variables.id).title || $variables.title || 'Article' ]]"></oj-bind-text></h1>
+      <div class="nx-sub"><oj-bind-text value="[[ $functions.head($variables.portfolio, $variables.id).meta ]]"></oj-bind-text></div>
+    </div>
+  </div>
+
+  <oj-bind-if test="[[ !$variables.portfolio && !$variables.error ]]">
+    <div class="op-loading"><span class="nx-spin" aria-hidden="true"></span>Reading the article…</div>
+  </oj-bind-if>
+  <oj-bind-if test="[[ !!$variables.error ]]">
+    <div class="nx-error"><oj-bind-text value="[[ $variables.error ]]"></oj-bind-text></div>
+  </oj-bind-if>
+  <oj-bind-if test="[[ !!$variables.portfolio && !$functions.head($variables.portfolio, $variables.id).id ]]">
+    <div class="nx-card nx-empty" id="opArticleMissing">This article is not in the knowledge base (any more).</div>
+  </oj-bind-if>
+
+  <oj-bind-if test="[[ !!$functions.head($variables.portfolio, $variables.id).id ]]">
+    <div class="op-article-wrap">
+      <article class="nx-card op-article" id="opArticle">
+        <oj-bind-for-each data="[[ $functions.blocks($variables.portfolio, $variables.id) ]]">
+          <template data-oj-as="b">
+            <oj-bind-if test="[[ b.data.type === 'p' ]]"><p><oj-bind-text value="[[ b.data.text ]]"></oj-bind-text></p></oj-bind-if>
+            <oj-bind-if test="[[ b.data.type === 'h' ]]"><h3><oj-bind-text value="[[ b.data.text ]]"></oj-bind-text></h3></oj-bind-if>
+            <oj-bind-if test="[[ b.data.type === 'code' ]]"><pre><oj-bind-text value="[[ b.data.text ]]"></oj-bind-text></pre></oj-bind-if>
+            <oj-bind-if test="[[ b.data.type === 'ul' ]]">
+              <ul><oj-bind-for-each data="[[ b.data.items ]]"><template data-oj-as="li"><li><oj-bind-text value="[[ li.data.text ]]"></oj-bind-text></li></template></oj-bind-for-each></ul>
+            </oj-bind-if>
+            <oj-bind-if test="[[ b.data.type === 'ol' ]]">
+              <ol><oj-bind-for-each data="[[ b.data.items ]]"><template data-oj-as="li"><li><oj-bind-text value="[[ li.data.text ]]"></oj-bind-text></li></template></oj-bind-for-each></ol>
+            </oj-bind-if>
+          </template>
+        </oj-bind-for-each>
+        <div class="op-tags" id="opArticleTags">
+          <oj-bind-for-each data="[[ $functions.head($variables.portfolio, $variables.id).tags ]]">
+            <template data-oj-as="t"><span class="op-hashtag"><oj-bind-text value="[[ '#' + t.data ]]"></oj-bind-text></span></template>
+          </oj-bind-for-each>
+        </div>
+      </article>
+
+      <aside>
+        <section class="nx-card" aria-labelledby="opSeenTitle" id="opSeenIn">
+          <div class="nx-card-head"><h2 id="opSeenTitle">Seen in the practice</h2><span class="nx-note">open now</span></div>
+          <div class="op-list">
+            <oj-bind-for-each data="[[ $functions.seenIn($variables.portfolio, $variables.id) ]]">
+              <template data-oj-as="s">
+                <button type="button" class="op-row op-row--click" data-act="seen" :data-key="[[ s.data.project ]]" :data-name="[[ s.data.projectName ]]" :data-section="[[ s.data.section ]]" on-click="[[ $listeners.onAct ]]">
+                  <span class="op-tag op-tag--mono"><oj-bind-text value="[[ s.data.ref ]]"></oj-bind-text></span>
+                  <span class="op-row-main">
+                    <span class="op-row-title"><oj-bind-text value="[[ s.data.title ]]"></oj-bind-text></span>
+                    <span class="op-row-sub"><oj-bind-text value="[[ s.data.projectName ]]"></oj-bind-text></span>
+                  </span>
+                </button>
+              </template>
+            </oj-bind-for-each>
+            <oj-bind-if test="[[ $functions.seenIn($variables.portfolio, $variables.id).length === 0 ]]">
+              <div class="nx-empty">Nothing open in the practice bears on it right now.</div>
+            </oj-bind-if>
+          </div>
+        </section>
+        <section class="nx-card" aria-labelledby="opAppliesTitle" id="opAppliesTo">
+          <div class="nx-card-head"><h2 id="opAppliesTitle">Applies to</h2><span class="nx-note">projects with its module in scope</span></div>
+          <div class="op-list">
+            <oj-bind-for-each data="[[ $functions.usedOn($variables.portfolio, $variables.id) ]]">
+              <template data-oj-as="u">
+                <button type="button" class="op-row op-row--click" data-act="project" :data-key="[[ u.data.id ]]" :data-name="[[ u.data.name ]]" on-click="[[ $listeners.onAct ]]">
+                  <span :class="[[ 'op-ragdot op-ragdot--' + u.data.rag ]]" aria-hidden="true"></span>
+                  <span class="op-row-main"><span class="op-row-title"><oj-bind-text value="[[ u.data.name ]]"></oj-bind-text></span></span>
+                </button>
+              </template>
+            </oj-bind-for-each>
+            <oj-bind-if test="[[ $functions.usedOn($variables.portfolio, $variables.id).length === 0 ]]">
+              <div class="nx-empty">No project has its module in scope.</div>
+            </oj-bind-if>
+          </div>
+        </section>
+        <oj-bind-if test="[[ $functions.seeAlso($variables.portfolio, $variables.id).length > 0 ]]">
+          <section class="nx-card" aria-labelledby="opAlsoTitle" id="opSeeAlso">
+            <div class="nx-card-head"><h2 id="opAlsoTitle">See also</h2></div>
+            <div class="op-list">
+              <oj-bind-for-each data="[[ $functions.seeAlso($variables.portfolio, $variables.id) ]]">
+                <template data-oj-as="a">
+                  <button type="button" class="op-lesson" data-act="article" :data-key="[[ a.data.id ]]" :data-name="[[ a.data.title ]]" on-click="[[ $listeners.onAct ]]">
+                    <span class="oj-ux-ico-book op-lesson-icon" aria-hidden="true"></span>
+                    <span class="op-row-main"><span class="op-row-title"><oj-bind-text value="[[ a.data.title ]]"></oj-bind-text></span><span class="op-row-sub"><oj-bind-text value="[[ a.data.cat ]]"></oj-bind-text></span></span>
+                  </button>
+                </template>
+              </oj-bind-for-each>
+            </div>
+          </section>
+        </oj-bind-if>
+      </aside>
+    </div>
+  </oj-bind-if>
+</div>

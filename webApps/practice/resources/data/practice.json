@@ -1,0 +1,124 @@
+{
+  "about": "Oracle Practice's sample portfolio: illustrative data that shapes the design, not a real portfolio. Read by resources/js/practiceStore.js; every item has an id so a status change made on this PC can be kept against it.",
+  "modules": {
+    "GL": "General Ledger", "AP": "Payables", "AR": "Receivables", "FA": "Assets", "CM": "Cash Management",
+    "INV": "Inventory", "PO": "Purchasing", "OM": "Order Management", "COST": "Cost Management", "LC": "Landed Cost",
+    "HCM": "Core HR", "PAY": "Payroll", "SCM": "SCM Common"
+  },
+  "projects": [
+    {
+      "id": "gulf-scm", "name": "Gulf Rentals — SCM & Finance", "client": "Gulf Rentals Co.", "phase": "UAT", "rag": "amber",
+      "progress": 72, "goLive": "2027-03-15", "lead": "Prasanna", "pods": "PROD · TEST",
+      "summary": "Full SCM (Inventory, Purchasing, Order Management, Costing) with GL/AP/AR, replacing a legacy rental system.",
+      "modules": [["GL", 96], ["AP", 88], ["AR", 82], ["INV", 90], ["PO", 80], ["OM", 64], ["COST", 70], ["LC", 55]],
+      "setups": [
+        { "id": "ST-01", "m": "INV", "task": "Manage Inventory Organizations", "st": "done", "owner": "Sana" },
+        { "id": "ST-02", "m": "INV", "task": "Subinventories & Locators", "st": "done", "owner": "Sana" },
+        { "id": "ST-03", "m": "INV", "task": "Material Statuses", "st": "wip", "owner": "Sana" },
+        { "id": "ST-04", "m": "PO", "task": "Configure Procurement Business Function", "st": "done", "owner": "Imran" },
+        { "id": "ST-05", "m": "PO", "task": "Requisition & PO Approvals (BPM)", "st": "wip", "owner": "Imran" },
+        { "id": "ST-06", "m": "OM", "task": "Orchestration Processes", "st": "wip", "owner": "Vinay" },
+        { "id": "ST-07", "m": "OM", "task": "Processing Constraints", "st": "todo", "owner": "Vinay" },
+        { "id": "ST-08", "m": "OM", "task": "Pricing Strategy Assignment", "st": "blocked", "owner": "Vinay" },
+        { "id": "ST-09", "m": "COST", "task": "Cost Organizations & Books", "st": "done", "owner": "Lena" },
+        { "id": "ST-10", "m": "COST", "task": "Cost Profiles", "st": "wip", "owner": "Lena" },
+        { "id": "ST-11", "m": "LC", "task": "Landed Cost Charge Names", "st": "todo", "owner": "Lena" }
+      ],
+      "flows": [
+        { "id": "PF-01", "name": "Procure to Pay", "area": "Procurement", "st": "approved" },
+        { "id": "PF-02", "name": "Order to Cash", "area": "Order Mgmt", "st": "review" },
+        { "id": "PF-03", "name": "Inventory Replenishment (min-max)", "area": "Inventory", "st": "approved" },
+        { "id": "PF-04", "name": "Inter-org Transfer", "area": "Inventory", "st": "draft" },
+        { "id": "PF-05", "name": "Period Close — Costing to GL", "area": "Costing", "st": "draft" }
+      ],
+      "uat": [
+        { "id": "UAT-101", "title": "Create requisition → PO → receive", "m": "PO", "st": "pass", "tester": "Imran" },
+        { "id": "UAT-102", "title": "Return to supplier", "m": "PO", "st": "pass", "tester": "Imran" },
+        { "id": "UAT-103", "title": "Create sales order to ship confirm", "m": "OM", "st": "fail", "tester": "Vinay" },
+        { "id": "UAT-104", "title": "Apply & release credit hold", "m": "OM", "st": "blocked", "tester": "Vinay" },
+        { "id": "UAT-105", "title": "Miscellaneous receipt & issue", "m": "INV", "st": "pass", "tester": "Sana" },
+        { "id": "UAT-106", "title": "Run cost accounting distributions", "m": "COST", "st": "notrun", "tester": "Lena" },
+        { "id": "UAT-107", "title": "Inter-org in-transit transfer", "m": "INV", "st": "pass", "tester": "Sana" },
+        { "id": "UAT-108", "title": "Cycle count & adjust", "m": "INV", "st": "notrun", "tester": "Sana" }
+      ],
+      "raid": [
+        { "id": "R-01", "t": "risk", "title": "OM go-live date at risk — orchestration rework", "m": "OM", "sev": "high", "owner": "Prasanna", "st": "open", "due": "2027-02-10" },
+        { "id": "R-02", "t": "issue", "title": "Credit check not firing on submit", "m": "OM", "sev": "high", "owner": "Vinay", "st": "open", "due": "2026-11-20" },
+        { "id": "R-03", "t": "decision", "title": "Single item master for all orgs", "m": "INV", "sev": "med", "owner": "Sana", "st": "closed", "due": "2025-12-01" },
+        { "id": "R-04", "t": "action", "title": "Load supplier bank details via FBDI", "m": "AP", "sev": "med", "owner": "Imran", "st": "open", "due": "2026-12-18" }
+      ],
+      "milestones": [["CRP1", true], ["CRP2", true], ["SIT", true], ["UAT", false], ["Go-live", false]]
+    },
+    {
+      "id": "meridian-hcm", "name": "Meridian Health — Fusion HCM", "client": "Meridian Health", "phase": "Build / CRP2", "rag": "green",
+      "progress": 54, "goLive": "2027-06-01", "lead": "Vinay", "pods": "TEST",
+      "summary": "Core HR and Payroll for 4,200 staff across three legal employers, with absence and self-service.",
+      "modules": [["HCM", 70], ["PAY", 48], ["GL", 60]],
+      "setups": [
+        { "id": "ST-01", "m": "HCM", "task": "Enterprise & Legal Employers", "st": "done", "owner": "Ravi" },
+        { "id": "ST-02", "m": "HCM", "task": "Jobs, Positions, Grades", "st": "wip", "owner": "Ravi" },
+        { "id": "ST-03", "m": "HCM", "task": "Workforce Structures / Departments", "st": "done", "owner": "Ravi" },
+        { "id": "ST-04", "m": "PAY", "task": "Payroll Definitions & Elements", "st": "wip", "owner": "Deepa" },
+        { "id": "ST-05", "m": "PAY", "task": "Costing of Payroll to GL", "st": "todo", "owner": "Deepa" }
+      ],
+      "flows": [
+        { "id": "PF-01", "name": "Hire to Retire", "area": "HCM", "st": "review" },
+        { "id": "PF-02", "name": "Absence to Payroll", "area": "Payroll", "st": "draft" }
+      ],
+      "uat": [
+        { "id": "UAT-201", "title": "Hire an employee end to end", "m": "HCM", "st": "pass", "tester": "Ravi" },
+        { "id": "UAT-202", "title": "Run a payroll cycle", "m": "PAY", "st": "notrun", "tester": "Deepa" }
+      ],
+      "raid": [
+        { "id": "R-01", "t": "risk", "title": "Legacy payroll data quality for migration", "m": "PAY", "sev": "med", "owner": "Deepa", "st": "open", "due": "2027-02-15" },
+        { "id": "R-02", "t": "decision", "title": "Three legal employers, one PSU", "m": "HCM", "sev": "med", "owner": "Vinay", "st": "closed", "due": "2025-11-20" }
+      ],
+      "milestones": [["CRP1", true], ["CRP2", false], ["SIT", false], ["UAT", false], ["Go-live", false]]
+    },
+    {
+      "id": "equiprite", "name": "EquipRite — Rental Rebuild", "client": "Internal", "phase": "Design", "rag": "red",
+      "progress": 28, "goLive": "2027-09-01", "lead": "Rite Team", "pods": "TEST",
+      "summary": "Rebuild of the equipment-rental platform on Fusion SCM + a custom VB portal; currently behind on design sign-off.",
+      "modules": [["INV", 45], ["OM", 30], ["PO", 35], ["COST", 20]],
+      "setups": [
+        { "id": "ST-01", "m": "INV", "task": "Item Organizations / Master", "st": "wip", "owner": "Rite Team" },
+        { "id": "ST-02", "m": "INV", "task": "Inventory Organizations", "st": "todo", "owner": "Rite Team" },
+        { "id": "ST-03", "m": "OM", "task": "Order Management Parameters", "st": "todo", "owner": "Rite Team" }
+      ],
+      "flows": [
+        { "id": "PF-01", "name": "Equipment Request to Deploy", "area": "Rentals", "st": "draft" },
+        { "id": "PF-02", "name": "Equipment Return", "area": "Rentals", "st": "draft" }
+      ],
+      "uat": [],
+      "raid": [
+        { "id": "R-01", "t": "risk", "title": "Design sign-off slipping — 3 weeks behind", "m": "", "sev": "high", "owner": "Rite Team", "st": "open", "due": "2026-11-25" },
+        { "id": "R-02", "t": "issue", "title": "Rate schedule source not finalised", "m": "OM", "sev": "high", "owner": "Rite Team", "st": "open", "due": "2026-12-08" }
+      ],
+      "milestones": [["Design", false], ["CRP1", false], ["CRP2", false], ["UAT", false], ["Go-live", false]]
+    }
+  ],
+  "kb": [
+    { "id": "item-vs-inv-org", "title": "Item organization vs inventory organization", "cat": "Concept", "module": "INV", "author": "Sana", "updated": "2026-11-20", "tags": ["inventory", "foundations", "item master"],
+      "body": [["p", "An item organization holds item definitions; an inventory organization holds on-hand stock. The single item master is shared by every inventory org."], ["h", "Why it matters"], ["p", "Defining items once in the master keeps one catalogue. Pointing an inventory org at the wrong master is effectively irreversible."], ["h", "Rule of thumb"], ["ul", ["One item master per enterprise", "Every inventory org references it", "Stock only exists in inventory orgs"]]] },
+    { "id": "mra-gotchas", "title": "MRA interface — common gotchas", "cat": "Known issue", "module": "OM", "author": "Vinay", "updated": "2026-11-28", "tags": ["integration", "mauritius", "mra"],
+      "body": [["p", "The MRA (Mauritius Revenue Authority) interface fails quietly in a few predictable ways."], ["h", "Checklist"], ["ul", ["Never send the same order twice — check the status table first", "Stop after two gateway timeouts in a row", "Credit notes use invoice type CRN, not STD"]], ["h", "Where to look"], ["p", "WMS_MRA_INTERFACE_STATUS holds the last result per order with the IRN."]] },
+    { "id": "fbdi-journal", "title": "FBDI journal import — pre-load checklist", "cat": "How-to", "module": "GL", "author": "Lena", "updated": "2026-11-12", "tags": ["fbdi", "data load", "gl"],
+      "body": [["h", "Before you load"], ["ul", ["Balanced per ledger & period", "Period is open", "Source & category exist", "Dates as YYYY/MM/DD, no header row, trailing END column"]], ["h", "Run"], ["p", "Load Interface File for Import → Import Journals → review the output report for rejections. The same load-then-import pattern applies to every FBDI template, supplier bank details included."]] },
+    { "id": "dec-single-master", "title": "Decision: single item master across all orgs", "cat": "Decision", "module": "INV", "author": "Prasanna", "updated": "2025-12-01", "tags": ["decision", "inventory", "item master"],
+      "body": [["p", "Approved on 2025-12-01. All inventory organizations reference one item master (VISION MASTER)."], ["h", "Rationale"], ["p", "One shared catalogue, simpler maintenance, consistent reporting. Alternative (master per BU) rejected as it splits the catalogue."]] },
+    { "id": "autoinvoice-err", "title": "Known issue: AutoInvoice interface errors", "cat": "Known issue", "module": "AR", "author": "Lena", "updated": "2026-11-05", "tags": ["ar", "autoinvoice", "billing"],
+      "body": [["p", "Shipped orders not creating AR invoices usually trace to AutoInvoice grouping or a missing transaction source."], ["ul", ["Confirm the OM invoice step completed", "Check the AutoInvoice Import ran and its reject report", "Verify the transaction source and line type"]]] },
+    { "id": "sql-unaccounted-ar", "title": "SQL: find unaccounted AR events", "cat": "SQL", "module": "AR", "author": "Lena", "updated": "2026-10-30", "tags": ["sql", "sla", "reconciliation"],
+      "body": [["p", "Events that are not accounted block the AR period close."], ["code", "SELECT event_id, entity_id, event_type_code, event_status_code\nFROM   xla_events\nWHERE  application_id = 222        -- Receivables\nAND    event_status_code <> 'P'   -- not processed\nORDER  BY event_date;"], ["p", "Resolve or reverse each before closing the subledger."]] },
+    { "id": "reval-cost", "title": "Standard cost update & inventory revaluation", "cat": "How-to", "module": "COST", "author": "Lena", "updated": "2026-11-18", "tags": ["costing", "standard cost", "distributions"],
+      "body": [["h", "Steps"], ["ol", ["Create a cost scenario", "Enter or roll up the new standards", "Review the proposed costs", "Publish — inventory revalues and the variance posts"]], ["p", "Always review before publishing; roll up assemblies first. Run Create Cost Accounting Distributions afterwards and check it before the period close."]] },
+    { "id": "bu-functions", "title": "Business unit functions — what switches a module on", "cat": "Concept", "module": "SCM", "author": "Ravi", "updated": "2026-09-22", "tags": ["foundations", "business unit"],
+      "body": [["p", "A module only appears for a BU when its business function is assigned (Materials Management, Procurement, Order Fulfillment, Billing…)."], ["p", "Missing function = the module silently never shows for that BU — the first thing to check when a screen is empty."]] },
+    { "id": "credit-check-om", "title": "Credit check and credit holds in Order Management", "cat": "Known issue", "module": "OM", "author": "Vinay", "updated": "2026-11-26", "tags": ["credit check", "credit hold", "order management"],
+      "body": [["p", "A credit check that never fires on submit is almost always configuration, not code."], ["h", "Check, in this order"], ["ol", ["The customer's credit profile has Credit Check enabled and a limit", "The order type's credit check rule is set for Submit (not only Ship)", "The payment term asks for a credit check", "The orchestration process has the credit check step"]], ["h", "Releasing a hold"], ["p", "Release the credit hold from the order (Actions → Release Hold) with a reason; the order moves on to orchestration."]] },
+    { "id": "om-orchestration-rework", "title": "Reworking orchestration processes safely", "cat": "How-to", "module": "OM", "author": "Prasanna", "updated": "2026-11-15", "tags": ["orchestration", "order management", "go-live"],
+      "body": [["p", "Changing an orchestration process late in a project is the most common cause of a slipping OM go-live."], ["ul", ["Copy the process and change the copy: never edit a deployed one", "Re-run the order-to-ship UAT scripts after each change", "Keep the old process assignment rule until the new one passes"]], ["p", "Deploy, then point the assignment rule at the new process."]] },
+    { "id": "payroll-migration-quality", "title": "Payroll migration — data quality checks", "cat": "How-to", "module": "PAY", "author": "Deepa", "updated": "2026-10-21", "tags": ["payroll", "migration", "data quality", "hdl"],
+      "body": [["p", "Bad legacy payroll data shows up as failed balances in the first parallel run."], ["h", "Before loading with HDL"], ["ul", ["Reconcile year-to-date balances per employee", "Every element entry has an element eligibility", "Bank details validated against the bank's own format"]], ["p", "Run one payroll cycle in TEST and compare it with legacy before signing off."]] }
+  ]
+}

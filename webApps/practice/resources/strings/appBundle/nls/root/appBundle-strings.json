@@ -1,0 +1,10 @@
+{
+    "app_name": "Oracle Practice",
+    "@app_name": {
+        "description": "The application's name"
+    },
+    "app_tagline": "Fusion governance & knowledge",
+    "@app_tagline": {
+        "description": "The line under the name in the top bar"
+    }
+}

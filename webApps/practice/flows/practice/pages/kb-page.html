@@ -1,0 +1,54 @@
+<!-- Knowledge → Knowledge base: how-tos, decisions, known issues and SQL, filtered by category and by words (in the title,
+     tags, module and text); each article opens in a tab of its own. -->
+<div class="nx-page op-kb">
+  <div class="nx-pagehead">
+    <div>
+      <div class="nx-kicker">Knowledge base</div>
+      <h1 id="opKbTitle">What the practice knows</h1>
+      <div class="nx-sub">How-tos, decisions, known issues and SQL — searchable across every engagement.</div>
+    </div>
+  </div>
+
+  <oj-bind-if test="[[ !$variables.portfolio && !$variables.error ]]">
+    <div class="op-loading"><span class="nx-spin" aria-hidden="true"></span>Reading the knowledge base…</div>
+  </oj-bind-if>
+  <oj-bind-if test="[[ !!$variables.error ]]">
+    <div class="nx-error"><oj-bind-text value="[[ $variables.error ]]"></oj-bind-text></div>
+  </oj-bind-if>
+
+  <oj-bind-if test="[[ !!$variables.portfolio ]]">
+    <div class="op-kbbar">
+      <div class="nx-chips" role="group" aria-label="Category" id="opKbCats">
+        <oj-bind-for-each data="[[ $functions.cats($variables.portfolio, $variables.cat) ]]">
+          <template data-oj-as="c">
+            <button type="button" :class="[[ 'nx-chip' + (c.data.on ? ' nx-chip--on' : '') ]]" data-act="cat" :data-key="[[ c.data.key ]]" on-click="[[ $listeners.onAct ]]"
+              :aria-pressed="[[ c.data.on ? 'true' : 'false' ]]">
+              <oj-bind-text value="[[ c.data.label ]]"></oj-bind-text><span class="nx-chip-count"><oj-bind-text value="[[ c.data.count ]]"></oj-bind-text></span>
+            </button>
+          </template>
+        </oj-bind-for-each>
+      </div>
+      <span class="nx-spacer"></span>
+      <label class="nx-search">
+        <span class="oj-ux-ico-search" aria-hidden="true"></span>
+        <input type="search" id="opKbText" data-field="text" on-input="[[ $listeners.onField ]]" placeholder="Search titles, tags and text…" aria-label="Search the knowledge base" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="op-kbgrid" id="opKbGrid">
+      <oj-bind-for-each data="[[ $functions.articles($variables.portfolio, $variables.cat, $variables.text) ]]">
+        <template data-oj-as="a">
+          <button type="button" class="op-kbcard" :id="[[ 'opKb-' + a.data.id ]]" data-act="article" :data-key="[[ a.data.id ]]" :data-name="[[ a.data.title ]]" on-click="[[ $listeners.onAct ]]">
+            <span class="op-meta"><span class="op-tag op-tag--accent"><oj-bind-text value="[[ a.data.cat ]]"></oj-bind-text></span><span class="op-tag"><oj-bind-text value="[[ a.data.module ]]"></oj-bind-text></span></span>
+            <span class="op-kbcard-title"><oj-bind-text value="[[ a.data.title ]]"></oj-bind-text></span>
+            <span class="op-kbcard-excerpt"><oj-bind-text value="[[ a.data.excerpt ]]"></oj-bind-text></span>
+            <span class="op-kbcard-meta"><oj-bind-text value="[[ a.data.meta ]]"></oj-bind-text></span>
+          </button>
+        </template>
+      </oj-bind-for-each>
+    </div>
+    <oj-bind-if test="[[ $functions.articles($variables.portfolio, $variables.cat, $variables.text).length === 0 ]]">
+      <div class="nx-card nx-empty" id="opKbEmpty">No article matches. Try All, or fewer words.</div>
+    </oj-bind-if>
+  </oj-bind-if>
+</div>

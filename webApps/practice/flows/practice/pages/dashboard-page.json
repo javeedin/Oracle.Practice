@@ -1,0 +1,44 @@
+{
+  "description": "Practice → Dashboard (Oracle Practice): the practice's figures, every project by delivery health with its health signal, and the open risks and issues that need attention, each with the lesson that bears on it (resources/js/practiceModel.js).",
+  "navigation": {
+    "embeddable": "enabled"
+  },
+  "variables": {
+    "portfolio": {
+      "type": "any",
+      "defaultValue": null,
+      "description": "The portfolio (practiceStore.load), read again whenever a status changes in any tab."
+    },
+    "error": {
+      "type": "string",
+      "defaultValue": "",
+      "description": "Why the portfolio could not be read."
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        { "chain": "loadChain" }
+      ]
+    },
+    "onAct": {
+      "chains": [
+        {
+          "chain": "actChain",
+          "parameters": {
+            "act": "{{ $event.currentTarget.dataset.act }}",
+            "key": "{{ $event.currentTarget.dataset.key || '' }}",
+            "name": "{{ $event.currentTarget.dataset.name || '' }}"
+          }
+        }
+      ]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-bind-for-each": { "path": "ojs/ojknockout" },
+      "oj-bind-if": { "path": "ojs/ojknockout" },
+      "oj-bind-text": { "path": "ojs/ojknockout" }
+    }
+  }
+}

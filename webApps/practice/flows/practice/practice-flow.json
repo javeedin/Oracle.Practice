@@ -1,0 +1,16 @@
+{
+  "id": "practice",
+  "description": "Oracle Practice's screens: the governance dashboard, every project (and one project in a tab of its own: Overview, Setups, Flows, UAT, RAID), the setup and UAT trackers across projects, and the knowledge base (and one article in a tab of its own).",
+  "defaultPage": "dashboard",
+  "navigation": { "embeddable": "enabled" },
+  "pages": {
+    "dashboard": { "path": "pages/dashboard-page" },
+    "projects": { "path": "pages/projects-page" },
+    "project": { "path": "pages/project-page" },
+    "setups": { "path": "pages/setups-page" },
+    "uat": { "path": "pages/uat-page" },
+    "kb": { "path": "pages/kb-page" },
+    "article": { "path": "pages/article-page" }
+  },
+  "chains": {}, "services": {}, "types": {}, "variables": {}
+}

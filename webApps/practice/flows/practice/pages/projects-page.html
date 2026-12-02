@@ -1,0 +1,77 @@
+<!-- Practice → Projects: every engagement as a card, filtered by health (or by "signals differ": projects whose own
+     figures say something other than their declared RAG) and by words; each opens in a tab of its own. -->
+<div class="nx-page op-projects">
+  <div class="nx-pagehead">
+    <div>
+      <div class="nx-kicker">Engagements</div>
+      <h1 id="opProjectsTitle">Projects</h1>
+      <div class="nx-sub" id="opProjectsSub"><oj-bind-text value="[[ $functions.subText($variables.portfolio) ]]"></oj-bind-text></div>
+    </div>
+  </div>
+
+  <oj-bind-if test="[[ !$variables.portfolio && !$variables.error ]]">
+    <div class="op-loading"><span class="nx-spin" aria-hidden="true"></span>Reading the portfolio…</div>
+  </oj-bind-if>
+  <oj-bind-if test="[[ !!$variables.error ]]">
+    <div class="nx-error" id="opProjectsError"><oj-bind-text value="[[ $variables.error ]]"></oj-bind-text></div>
+  </oj-bind-if>
+
+  <oj-bind-if test="[[ !!$variables.portfolio ]]">
+    <div class="nx-toolbar">
+      <div class="nx-chips" role="group" aria-label="Filter by health" id="opProjectChips">
+        <oj-bind-for-each data="[[ $functions.chips($variables.portfolio, $variables.fRag) ]]">
+          <template data-oj-as="ch">
+            <button type="button" :class="[[ 'nx-chip' + (ch.data.on ? ' nx-chip--on' : '') ]]" :id="[[ 'opChip-' + ch.data.key ]]" data-act="rag" :data-key="[[ ch.data.key ]]"
+              on-click="[[ $listeners.onAct ]]" :aria-pressed="[[ ch.data.on ? 'true' : 'false' ]]" :title="[[ ch.data.title ]]">
+              <oj-bind-if test="[[ !!ch.data.dot ]]"><span :class="[[ 'op-ragdot op-ragdot--' + ch.data.dot ]]" aria-hidden="true"></span></oj-bind-if>
+              <oj-bind-text value="[[ ch.data.label ]]"></oj-bind-text><span class="nx-chip-count"><oj-bind-text value="[[ ch.data.count ]]"></oj-bind-text></span>
+            </button>
+          </template>
+        </oj-bind-for-each>
+      </div>
+      <span class="nx-spacer"></span>
+      <label class="nx-search">
+        <span class="oj-ux-ico-search" aria-hidden="true"></span>
+        <input type="search" id="opProjectsText" data-field="fText" on-input="[[ $listeners.onField ]]" placeholder="Filter by name, client, phase or lead…" aria-label="Filter projects" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="op-pgrid" id="opProjectCards">
+      <oj-bind-for-each data="[[ $functions.cards($variables.portfolio, $variables.fRag, $variables.fText) ]]">
+        <template data-oj-as="c">
+          <button type="button" :class="[[ c.data.cls ]]" :id="[[ 'opCard-' + c.data.id ]]" data-act="project" :data-key="[[ c.data.id ]]" :data-name="[[ c.data.name ]]" on-click="[[ $listeners.onAct ]]">
+            <span class="op-pcard-rag" aria-hidden="true"></span>
+            <span class="op-pcard-body">
+              <span class="op-pcard-top">
+                <span class="op-pcard-name"><oj-bind-text value="[[ c.data.name ]]"></oj-bind-text></span>
+                <span :class="[[ 'op-ragdot op-ragdot--' + c.data.rag ]]" :title="[[ c.data.ragLabel ]]"></span>
+              </span>
+              <span class="op-pcard-client"><oj-bind-text value="[[ c.data.client ]]"></oj-bind-text></span>
+              <span class="op-meta">
+                <span class="op-tag op-tag--accent"><oj-bind-text value="[[ c.data.phase ]]"></oj-bind-text></span>
+                <span class="op-tag"><oj-bind-text value="[[ 'Go-live ' + c.data.goLive ]]"></oj-bind-text></span>
+              </span>
+              <span class="op-prog">
+                <span class="op-barlbl"><span>Overall</span><span><oj-bind-text value="[[ c.data.progress + '%' ]]"></oj-bind-text></span></span>
+                <span class="op-bar"><span :class="[[ 'op-bar-fill op-bar-fill--' + c.data.rag ]]" :style="[[ { width: c.data.progress + '%' } ]]"></span></span>
+              </span>
+              <span class="op-pcard-figs">
+                <span>Setup <b><oj-bind-text value="[[ c.data.setup + '%' ]]"></oj-bind-text></b></span>
+                <span>UAT <b><oj-bind-text value="[[ c.data.uat + '%' ]]"></oj-bind-text></b></span>
+                <span><b><oj-bind-text value="[[ c.data.open ]]"></oj-bind-text></b> open</span>
+                <span><oj-bind-text value="[[ c.data.lead ]]"></oj-bind-text></span>
+              </span>
+              <span :class="[[ c.data.signalClass ]]" :title="[[ c.data.signal.why ]]">
+                <span :class="[[ c.data.signal.icon + ' op-signal-icon' ]]" aria-hidden="true"></span>
+                <oj-bind-text value="[[ c.data.signal.text ]]"></oj-bind-text>
+              </span>
+            </span>
+          </button>
+        </template>
+      </oj-bind-for-each>
+    </div>
+    <oj-bind-if test="[[ $functions.cards($variables.portfolio, $variables.fRag, $variables.fText).length === 0 ]]">
+      <div class="nx-card nx-empty" id="opProjectsEmpty">No project matches. Try All, or fewer words.</div>
+    </oj-bind-if>
+  </oj-bind-if>
+</div>

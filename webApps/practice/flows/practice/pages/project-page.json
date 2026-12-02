@@ -1,0 +1,83 @@
+{
+  "description": "One project in a tab of its own (Oracle Practice, the project record): Overview (figures, scope and modules, milestones, the health signal, the lessons that bear on it), Setups, Flows, UAT and RAID; statuses changed in place and kept on this PC (practiceStore).",
+  "navigation": {
+    "embeddable": "enabled"
+  },
+  "variables": {
+    "id": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller",
+      "description": "The project (the tab's key)."
+    },
+    "name": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller",
+      "description": "Its name as it was opened (the tab's title)."
+    },
+    "tab": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller",
+      "description": "The section to open on: overview, setups, flows, uat or raid (a setup task found in the search opens Setups)."
+    },
+    "section": {
+      "type": "string",
+      "defaultValue": "overview",
+      "description": "The section shown."
+    },
+    "portfolio": {
+      "type": "any",
+      "defaultValue": null,
+      "description": "The portfolio (practiceStore.load), read again whenever a status changes in any tab."
+    },
+    "changed": {
+      "type": "any",
+      "defaultValue": {},
+      "description": "The items changed on this PC: { editKey: the shipped status } (practiceStore.load)."
+    },
+    "error": {
+      "type": "string",
+      "defaultValue": ""
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        { "chain": "loadChain" }
+      ]
+    },
+    "onAct": {
+      "chains": [
+        {
+          "chain": "actChain",
+          "parameters": {
+            "act": "{{ $event.currentTarget.dataset.act }}",
+            "key": "{{ $event.currentTarget.dataset.key || '' }}",
+            "name": "{{ $event.currentTarget.dataset.name || '' }}"
+          }
+        }
+      ]
+    },
+    "onStatus": {
+      "chains": [
+        {
+          "chain": "statusChain",
+          "parameters": {
+            "kind": "{{ $event.currentTarget.dataset.kind }}",
+            "item": "{{ $event.currentTarget.dataset.item }}",
+            "value": "{{ $event.currentTarget.value }}"
+          }
+        }
+      ]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-bind-for-each": { "path": "ojs/ojknockout" },
+      "oj-bind-if": { "path": "ojs/ojknockout" },
+      "oj-bind-text": { "path": "ojs/ojknockout" }
+    }
+  }
+}

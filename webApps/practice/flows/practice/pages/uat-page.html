@@ -1,0 +1,67 @@
+<!-- Delivery → UAT tracker: test execution and pass rate for every engagement (each opens its project on UAT), and the
+     scripts failing or blocked across the practice, each with the lesson from the knowledge base that bears on it. -->
+<div class="nx-page op-uat">
+  <div class="nx-pagehead">
+    <div>
+      <div class="nx-kicker">Across all projects</div>
+      <h1 id="opUatTitle">UAT tracker</h1>
+      <div class="nx-sub">Test execution and pass rate for every engagement.</div>
+    </div>
+  </div>
+
+  <oj-bind-if test="[[ !$variables.portfolio && !$variables.error ]]">
+    <div class="op-loading"><span class="nx-spin" aria-hidden="true"></span>Reading the portfolio…</div>
+  </oj-bind-if>
+  <oj-bind-if test="[[ !!$variables.error ]]">
+    <div class="nx-error"><oj-bind-text value="[[ $variables.error ]]"></oj-bind-text></div>
+  </oj-bind-if>
+
+  <oj-bind-if test="[[ !!$variables.portfolio ]]">
+    <section class="nx-card" aria-labelledby="opUatByTitle">
+      <div class="nx-card-head"><h2 id="opUatByTitle">By project</h2><span class="nx-note">pass rate of the scripts run — open one on its UAT</span></div>
+      <div class="op-list" id="opUatRoll">
+        <oj-bind-for-each data="[[ $functions.rows($variables.portfolio) ]]">
+          <template data-oj-as="r">
+            <button type="button" class="op-row op-row--click op-roll" data-act="project" :data-key="[[ r.data.id ]]" :data-name="[[ r.data.name ]]" on-click="[[ $listeners.onAct ]]">
+              <span :class="[[ 'op-ragdot op-ragdot--' + r.data.rag ]]" aria-hidden="true"></span>
+              <span class="op-row-main">
+                <span class="op-row-title"><oj-bind-text value="[[ r.data.name ]]"></oj-bind-text></span>
+                <span class="op-row-sub"><oj-bind-text value="[[ r.data.sub ]]"></oj-bind-text></span>
+              </span>
+              <span class="op-bar"><span :class="[[ 'op-bar-fill op-bar-fill--' + r.data.tone ]]" :style="[[ { width: r.data.pct + '%' } ]]"></span></span>
+              <span class="op-roll-pct"><oj-bind-text value="[[ r.data.pctText ]]"></oj-bind-text></span>
+            </button>
+          </template>
+        </oj-bind-for-each>
+      </div>
+    </section>
+
+    <section class="nx-card" aria-labelledby="opFailTitle">
+      <div class="nx-card-head"><h2 id="opFailTitle">Failing &amp; blocked scripts</h2><span class="nx-note">across the practice, with the lessons that bear on them</span></div>
+      <div class="op-list" id="opFailing">
+        <oj-bind-for-each data="[[ $functions.failing($variables.portfolio) ]]">
+          <template data-oj-as="f">
+            <div class="op-att">
+              <button type="button" class="op-row op-row--click" data-act="script" :data-key="[[ f.data.project ]]" :data-name="[[ f.data.projectName ]]" on-click="[[ $listeners.onAct ]]">
+                <span :class="[[ 'op-tag op-tag--mono op-tag--' + f.data.tone ]]"><oj-bind-text value="[[ f.data.id ]]"></oj-bind-text></span>
+                <span class="op-row-main">
+                  <span class="op-row-title"><oj-bind-text value="[[ f.data.title ]]"></oj-bind-text></span>
+                  <span class="op-row-sub"><oj-bind-text value="[[ f.data.projectName + ' · ' + f.data.module + ' · ' + f.data.tester ]]"></oj-bind-text></span>
+                </span>
+                <span :class="[[ 'op-tag op-tag--' + f.data.tone ]]"><oj-bind-text value="[[ f.data.label ]]"></oj-bind-text></span>
+              </button>
+              <oj-bind-if test="[[ f.data.help.length > 0 ]]">
+                <button type="button" class="op-lessonlink" data-act="article" :data-key="[[ f.data.help[0].id ]]" :data-name="[[ f.data.help[0].title ]]" on-click="[[ $listeners.onAct ]]">
+                  <span class="oj-ux-ico-lightbulb" aria-hidden="true"></span><span class="op-lessonlink-text"><oj-bind-text value="[[ 'Lesson: ' + f.data.help[0].title ]]"></oj-bind-text></span>
+                </button>
+              </oj-bind-if>
+            </div>
+          </template>
+        </oj-bind-for-each>
+        <oj-bind-if test="[[ $functions.failing($variables.portfolio).length === 0 ]]">
+          <div class="nx-empty" id="opFailingEmpty">No script is failing or blocked.</div>
+        </oj-bind-if>
+      </div>
+    </section>
+  </oj-bind-if>
+</div>

@@ -1,0 +1,40 @@
+{
+  "id": "practice",
+  "description": "Oracle Practice: a governance and knowledge hub for an Oracle Fusion practice — every project, its health and its health signal, module setups, process flows, UAT and RAID, and the knowledge base that finds you when a risk or a failing script needs it. Built on Build.Rite's framework: one shell, every screen and record in a tab of its own.",
+  "defaultPage": "shell",
+  "routerStrategy": "path",
+  "chains": {},
+  "configuration": {},
+  "services": {},
+  "translations": {
+    "appBundle": {
+      "path": "./resources/strings/appBundle/nls/appBundle-strings"
+    }
+  },
+  "types": {},
+  "variables": {},
+  "userConfig": {
+    "type": "vb/DefaultSecurityProvider",
+    "configuration": {},
+    "embedding": "any"
+  },
+  "security": {
+    "access": {
+      "requiresAuthentication": false
+    }
+  },
+  "flows": {},
+  "settings": {
+    "stopValidationPreLoading": true
+  },
+  "events": {},
+  "eventListeners": {},
+  "imports": {
+    "css": [
+      "https://static.oracle.com/cdn/fnd/gallery/2507.0.3/images/iconfont/ojuxIconFont.min.css",
+      "resources/css/next.css",
+      "resources/css/next-search.css",
+      "resources/css/practice.css"
+    ]
+  }
+}

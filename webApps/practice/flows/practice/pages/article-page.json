@@ -1,0 +1,64 @@
+{
+  "description": "One knowledge base article in a tab of its own (Oracle Practice, the article record): its text, where the practice has hit what it is about, the projects it applies to, and see also (resources/js/practiceModel.js seenIn, usedOn, seeAlso).",
+  "navigation": {
+    "embeddable": "enabled"
+  },
+  "variables": {
+    "id": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller",
+      "description": "The article (the tab's key)."
+    },
+    "title": {
+      "type": "string",
+      "defaultValue": "",
+      "input": "fromCaller",
+      "description": "Its title as it was opened (the tab's title)."
+    },
+    "portfolio": {
+      "type": "any",
+      "defaultValue": null,
+      "description": "The portfolio (practiceStore.load), read again whenever a status changes in any tab (what is open in the practice changes what it is seen in)."
+    },
+    "error": {
+      "type": "string",
+      "defaultValue": ""
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "loadChain"
+        }
+      ]
+    },
+    "onAct": {
+      "chains": [
+        {
+          "chain": "actChain",
+          "parameters": {
+            "act": "{{ $event.currentTarget.dataset.act }}",
+            "key": "{{ $event.currentTarget.dataset.key || '' }}",
+            "name": "{{ $event.currentTarget.dataset.name || '' }}",
+            "section": "{{ $event.currentTarget.dataset.section || '' }}"
+          }
+        }
+      ]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-bind-for-each": {
+        "path": "ojs/ojknockout"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojknockout"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojknockout"
+      }
+    }
+  }
+}

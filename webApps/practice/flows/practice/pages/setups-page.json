@@ -1,0 +1,51 @@
+{
+  "description": "Delivery → Setup tracker (Oracle Practice): module setup progress for every engagement, and the modules across the practice (resources/js/practiceModel.js rollupSetups, moduleHeat).",
+  "navigation": {
+    "embeddable": "enabled"
+  },
+  "variables": {
+    "portfolio": {
+      "type": "any",
+      "defaultValue": null,
+      "description": "The portfolio (practiceStore.load), read again whenever a status changes in any tab."
+    },
+    "error": {
+      "type": "string",
+      "defaultValue": ""
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "loadChain"
+        }
+      ]
+    },
+    "onAct": {
+      "chains": [
+        {
+          "chain": "actChain",
+          "parameters": {
+            "act": "{{ $event.currentTarget.dataset.act }}",
+            "key": "{{ $event.currentTarget.dataset.key || '' }}",
+            "name": "{{ $event.currentTarget.dataset.name || '' }}"
+          }
+        }
+      ]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-bind-for-each": {
+        "path": "ojs/ojknockout"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojknockout"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojknockout"
+      }
+    }
+  }
+}

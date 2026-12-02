@@ -1,0 +1,55 @@
+<!-- Delivery → Setup tracker: module setup progress for every engagement (each opens its project on Setups), and the
+     modules across the practice — how far each is set up, over every project that has it in scope, weakest first. -->
+<div class="nx-page op-setups">
+  <div class="nx-pagehead">
+    <div>
+      <div class="nx-kicker">Across all projects</div>
+      <h1 id="opSetupsTitle">Setup tracker</h1>
+      <div class="nx-sub">Module setup progress for every engagement.</div>
+    </div>
+  </div>
+
+  <oj-bind-if test="[[ !$variables.portfolio && !$variables.error ]]">
+    <div class="op-loading"><span class="nx-spin" aria-hidden="true"></span>Reading the portfolio…</div>
+  </oj-bind-if>
+  <oj-bind-if test="[[ !!$variables.error ]]">
+    <div class="nx-error"><oj-bind-text value="[[ $variables.error ]]"></oj-bind-text></div>
+  </oj-bind-if>
+
+  <oj-bind-if test="[[ !!$variables.portfolio ]]">
+    <section class="nx-card" aria-labelledby="opSetupsByTitle">
+      <div class="nx-card-head"><h2 id="opSetupsByTitle">By project</h2><span class="nx-note">setup tasks done — open one on its Setups</span></div>
+      <div class="op-list" id="opSetupsRoll">
+        <oj-bind-for-each data="[[ $functions.rows($variables.portfolio) ]]">
+          <template data-oj-as="r">
+            <button type="button" class="op-row op-row--click op-roll" data-act="project" :data-key="[[ r.data.id ]]" :data-name="[[ r.data.name ]]" on-click="[[ $listeners.onAct ]]">
+              <span :class="[[ 'op-ragdot op-ragdot--' + r.data.rag ]]" aria-hidden="true"></span>
+              <span class="op-row-main">
+                <span class="op-row-title"><oj-bind-text value="[[ r.data.name ]]"></oj-bind-text></span>
+                <span class="op-row-sub"><oj-bind-text value="[[ r.data.sub ]]"></oj-bind-text></span>
+              </span>
+              <span class="op-bar"><span :class="[[ 'op-bar-fill op-bar-fill--' + r.data.tone ]]" :style="[[ { width: r.data.pct + '%' } ]]"></span></span>
+              <span class="op-roll-pct"><oj-bind-text value="[[ r.data.pct + '%' ]]"></oj-bind-text></span>
+            </button>
+          </template>
+        </oj-bind-for-each>
+      </div>
+    </section>
+
+    <section class="nx-card" aria-labelledby="opHeatTitle">
+      <div class="nx-card-head"><h2 id="opHeatTitle">Modules across the practice</h2><span class="nx-note">average set up, over every project with it in scope — weakest first</span></div>
+      <div class="op-heat" id="opHeat">
+        <oj-bind-for-each data="[[ $functions.heat($variables.portfolio) ]]">
+          <template data-oj-as="h">
+            <div :class="[[ 'op-heat-tile op-heat-tile--' + h.data.tone ]]" :title="[[ h.data.name + ': ' + h.data.pct + '% across ' + h.data.note ]]">
+              <span class="op-heat-code"><oj-bind-text value="[[ h.data.code ]]"></oj-bind-text></span>
+              <span class="op-heat-name"><oj-bind-text value="[[ h.data.name ]]"></oj-bind-text></span>
+              <span class="op-heat-pct"><oj-bind-text value="[[ h.data.pct + '%' ]]"></oj-bind-text></span>
+              <span class="nx-note"><oj-bind-text value="[[ h.data.note ]]"></oj-bind-text></span>
+            </div>
+          </template>
+        </oj-bind-for-each>
+      </div>
+    </section>
+  </oj-bind-if>
+</div>

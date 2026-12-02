@@ -1,0 +1,255 @@
+<!-- Oracle Practice's shell (Build.Rite's shell): a top bar (the brand, the search box, your changes, you), a menu that
+     collapses to icons with the projects under it, and tabs: every screen and record opens in a tab of its own and stays
+     alive while another is shown (oj-vb-switcher). Styles: resources/css/next.css (Build.Rite's), next-search.css and
+     practice.css. -->
+<div :class="[[ 'nx-app' + ($variables.navCollapsed ? ' nx-app--rail' : '') + ($variables.navOpen ? ' nx-app--navopen' : '') ]]">
+
+  <header class="nx-top">
+    <button type="button" class="nx-iconbtn" id="nxNavToggle" on-click="[[ $listeners.toggleNav ]]"
+      :aria-label="[[ $variables.navCollapsed ? 'Show the full menu' : 'Collapse the menu to icons' ]]"
+      :aria-expanded="[[ $variables.navCollapsed ? 'false' : 'true' ]]" aria-controls="nxNav">
+      <span :class="[[ $variables.navCollapsed ? 'oj-ux-ico-panel-expand-left' : 'oj-ux-ico-panel-collapse-left' ]]" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="nx-brand op-brand" id="opBrand" data-nav-id="dashboard" on-click="[[ $listeners.onNav ]]" aria-label="Oracle Practice, Dashboard">
+      <span class="nx-logo op-logo" aria-hidden="true">OP</span>
+      <span class="op-brand-text">
+        <span class="nx-brand-name">Oracle Practice</span>
+        <span class="op-brand-tag">Fusion governance &amp; knowledge</span>
+      </span>
+    </button>
+
+    <!-- The search box (Ctrl K): the screens, and everything in the portfolio — projects, setups, flows, UAT scripts,
+         articles (searchChain; nav.search and practiceModel.search). -->
+    <div class="nx-command">
+      <span class="oj-ux-ico-search" aria-hidden="true"></span>
+      <input id="nxCommand" type="search" autocomplete="off" placeholder="Search projects, setups, flows, UAT, KB…"
+        aria-label="Search Oracle Practice" role="combobox" aria-autocomplete="list" aria-controls="nxResultList"
+        :aria-expanded="[[ $variables.showResults ? 'true' : 'false' ]]"
+        :aria-activedescendant="[[ $variables.showResults && $variables.search.count > 0 ? 'nxRes-' + $variables.resultIndex : '' ]]"
+        :value="[[ $variables.query ]]" on-input="[[ $listeners.onCommandInput ]]" on-keydown="[[ $listeners.onCommandKey ]]" on-focus="[[ $listeners.onCommandFocus ]]">
+      <kbd class="nx-kbd" aria-hidden="true">Ctrl K</kbd>
+      <oj-bind-if test="[[ $variables.showResults ]]">
+        <div id="nxResults" class="nx-results nx-gs">
+          <ul id="nxResultList" class="nx-gs-list" role="listbox" aria-label="Matches">
+            <oj-bind-for-each data="[[ $variables.results ]]">
+              <template data-oj-as="res">
+                <oj-bind-if test="[[ res.data.type === 'head' ]]">
+                  <li role="presentation" class="nx-gs-head"><span class="nx-gs-head-label"><oj-bind-text value="[[ res.data.label ]]"></oj-bind-text></span>
+                    <span class="nx-gs-head-n"><oj-bind-text value="[[ res.data.count ]]"></oj-bind-text></span></li>
+                </oj-bind-if>
+                <oj-bind-if test="[[ res.data.type === 'row' ]]">
+                  <li role="presentation">
+                    <button type="button" role="option" :id="[[ 'nxRes-' + res.data.n ]]" :data-index="[[ res.data.n ]]" :data-key="[[ res.data.key ]]"
+                      on-click="[[ $listeners.onResult ]]" :title="[[ res.data.title ]]"
+                      :aria-selected="[[ res.data.n === $variables.resultIndex ? 'true' : 'false' ]]"
+                      :class="[[ 'nx-result nx-gs-row nx-gs-row--row' + (res.data.n === $variables.resultIndex ? ' nx-result--on' : '') ]]">
+                      <span :class="[[ res.data.icon + ' nx-result-icon' ]]" aria-hidden="true"></span>
+                      <span class="nx-gs-text">
+                        <span class="nx-result-label"><oj-bind-text value="[[ res.data.label ]]"></oj-bind-text></span>
+                        <oj-bind-if test="[[ !!res.data.sub ]]">
+                          <span class="nx-gs-sub"><oj-bind-text value="[[ res.data.sub ]]"></oj-bind-text></span>
+                        </oj-bind-if>
+                      </span>
+                      <span class="nx-result-hint"><oj-bind-text value="[[ res.data.hint ]]"></oj-bind-text></span>
+                    </button>
+                  </li>
+                </oj-bind-if>
+              </template>
+            </oj-bind-for-each>
+          </ul>
+          <oj-bind-if test="[[ !$variables.results.length ]]">
+            <p class="nx-gs-empty" id="nxResultsEmpty"><oj-bind-text value="[[ 'Nothing matches “' + $variables.query.trim() + '”.' ]]"></oj-bind-text></p>
+          </oj-bind-if>
+          <div class="nx-gs-foot">
+            <span class="nx-gs-foot-text" id="nxResultsFoot"><oj-bind-text value="[[ $variables.search.foot ]]"></oj-bind-text></span>
+            <span class="nx-gs-keys" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>Enter</kbd> open <kbd>Esc</kbd> close</span>
+          </div>
+        </div>
+      </oj-bind-if>
+    </div>
+
+    <div class="nx-top-end">
+      <!-- The status changes kept on this PC (a setup task done, a script passed, a risk closed): opens your menu, where
+           they can be reset. -->
+      <oj-bind-if test="[[ $variables.edits > 0 ]]">
+        <button type="button" class="op-edits" id="opEdits" on-click="[[ $listeners.onProfile ]]"
+          :title="[[ $variables.edits + ' status change' + ($variables.edits === 1 ? '' : 's') + ' kept on this PC — open your menu to reset them' ]]">
+          <span class="op-edits-dot" aria-hidden="true"></span>
+          <oj-bind-text value="[[ $variables.edits + ' change' + ($variables.edits === 1 ? '' : 's') + ' on this PC' ]]"></oj-bind-text>
+        </button>
+      </oj-bind-if>
+      <!-- You: who the local server knows you as (your git name on this PC), and your colours. -->
+      <button type="button" class="nx-user" id="nxUser" on-click="[[ $listeners.onProfile ]]" aria-controls="nxProfilePanel"
+        :aria-expanded="[[ $variables.profileOpen ? 'true' : 'false' ]]" aria-label="You, and your colours" title="You, and your colours">
+        <span class="nx-avatar" aria-hidden="true"><oj-bind-text value="[[ $application.functions.userInitials($application.user) ]]"></oj-bind-text></span>
+        <span class="nx-user-text">
+          <span class="nx-user-name"><oj-bind-text value="[[ $application.functions.userDisplayName($application.user) ]]"></oj-bind-text></span>
+          <span class="nx-user-role"><oj-bind-text value="[[ $application.functions.userRole($application.user) ]]"></oj-bind-text></span>
+        </span>
+        <span class="oj-ux-ico-chevron-down nx-user-caret" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="nx-body">
+    <nav class="nx-nav" id="nxNav" aria-label="Main menu">
+      <div class="nx-nav-scroll">
+        <oj-bind-for-each data="[[ $application.functions.visibleGroups() ]]">
+          <template data-oj-as="grp">
+            <div class="nx-nav-group">
+              <oj-bind-if test="[[ !!grp.data.label ]]">
+                <span class="nx-nav-label"><oj-bind-text value="[[ grp.data.label ]]"></oj-bind-text></span>
+              </oj-bind-if>
+              <oj-bind-for-each data="[[ grp.data.items ]]">
+                <template data-oj-as="item">
+                  <button type="button" :data-nav-id="[[ item.data.id ]]" on-click="[[ $listeners.onNav ]]" :title="[[ item.data.label ]]"
+                    :class="[[ 'nx-nav-item' + ($functions.activeNav($variables.tabList, $variables.currentTab) === item.data.id ? ' nx-nav-item--on' : '') ]]"
+                    :aria-current="[[ $functions.activeNav($variables.tabList, $variables.currentTab) === item.data.id ? 'page' : 'false' ]]">
+                    <span :class="[[ item.data.icon + ' nx-nav-icon' ]]" aria-hidden="true"></span>
+                    <span class="nx-nav-text"><oj-bind-text value="[[ item.data.label ]]"></oj-bind-text></span>
+                    <oj-bind-if test="[[ !!$functions.navCount(item.data.id, $variables.portfolio) ]]">
+                      <span class="op-nav-count"><oj-bind-text value="[[ $functions.navCount(item.data.id, $variables.portfolio) ]]"></oj-bind-text></span>
+                    </oj-bind-if>
+                  </button>
+                </template>
+              </oj-bind-for-each>
+            </div>
+          </template>
+        </oj-bind-for-each>
+        <!-- The projects, each with its health: one click opens its tab (as the prototype's rail). -->
+        <oj-bind-if test="[[ $functions.railProjects($variables.portfolio).length > 0 ]]">
+          <div class="nx-nav-group op-nav-projects" id="opNavProjects">
+            <span class="nx-nav-label">Projects</span>
+            <oj-bind-for-each data="[[ $functions.railProjects($variables.portfolio) ]]">
+              <template data-oj-as="rp">
+                <button type="button" :data-id="[[ rp.data.id ]]" :data-name="[[ rp.data.name ]]" on-click="[[ $listeners.onRailProject ]]"
+                  :title="[[ rp.data.name + ' — ' + rp.data.ragLabel ]]"
+                  :class="[[ 'nx-nav-item op-nav-project' + ($variables.currentTab === 'project:' + rp.data.id ? ' nx-nav-item--on' : '') ]]">
+                  <span :class="[[ 'op-ragdot op-ragdot--' + rp.data.rag + ' nx-nav-icon' ]]" aria-hidden="true"></span>
+                  <span class="nx-nav-text"><oj-bind-text value="[[ rp.data.name ]]"></oj-bind-text></span>
+                </button>
+              </template>
+            </oj-bind-for-each>
+          </div>
+        </oj-bind-if>
+      </div>
+      <button type="button" class="nx-nav-foot" on-click="[[ $listeners.toggleNav ]]"
+        :aria-label="[[ $variables.navCollapsed ? 'Show the full menu' : 'Collapse the menu to icons' ]]">
+        <span :class="[[ $variables.navCollapsed ? 'oj-ux-ico-chevron-double-right' : 'oj-ux-ico-chevron-double-left' ]]" aria-hidden="true"></span>
+        <span class="nx-nav-text">Collapse menu</span>
+      </button>
+    </nav>
+    <button type="button" class="nx-scrim" on-click="[[ $listeners.toggleNav ]]" aria-label="Close the menu" tabindex="-1"></button>
+
+    <main class="nx-main">
+      <div :class="[[ 'nx-tabbar' + ($variables.tabMenuOpen ? ' nx-tabbar--menu' : '') ]]">
+        <div class="nx-tabs" role="tablist" aria-label="Open screens">
+          <oj-bind-for-each data="[[ $variables.tabList ]]">
+            <template data-oj-as="tab">
+              <div :class="[[ 'nx-tab' + (tab.data.id === $variables.currentTab ? ' nx-tab--on' : '') + (tab.data.pinned ? ' nx-tab--pinned' : '') ]]"
+                :data-tab-id="[[ tab.data.id ]]">
+                <button type="button" role="tab" class="nx-tab-btn" :data-id="[[ tab.data.id ]]" on-click="[[ $listeners.onTab ]]"
+                  on-auxclick="[[ $listeners.onTabAux ]]" :title="[[ tab.data.title ]]" :id="[[ 'nxTab-' + tab.index ]]"
+                  :aria-selected="[[ tab.data.id === $variables.currentTab ? 'true' : 'false' ]]">
+                  <span :class="[[ tab.data.icon + ' nx-tab-icon' ]]" aria-hidden="true"></span>
+                  <span class="nx-tab-title"><oj-bind-text value="[[ tab.data.title ]]"></oj-bind-text></span>
+                </button>
+                <oj-bind-if test="[[ !tab.data.pinned ]]">
+                  <button type="button" class="nx-tab-close" :data-id="[[ tab.data.id ]]" on-click="[[ $listeners.onTabClose ]]"
+                    :aria-label="[[ 'Close ' + tab.data.title ]]" title="Close (middle-click works too)">
+                    <span class="oj-ux-ico-close" aria-hidden="true"></span>
+                  </button>
+                </oj-bind-if>
+              </div>
+            </template>
+          </oj-bind-for-each>
+        </div>
+        <div class="nx-tabbar-end">
+          <button type="button" class="nx-iconbtn nx-iconbtn--sm" data-action="toggle" on-click="[[ $listeners.onTabMenu ]]" aria-label="Tab options"
+            :aria-expanded="[[ $variables.tabMenuOpen ? 'true' : 'false' ]]" aria-haspopup="menu">
+            <span class="oj-ux-ico-menu-overflow" aria-hidden="true"></span>
+          </button>
+          <oj-bind-if test="[[ $variables.tabMenuOpen ]]">
+            <div class="nx-menu" role="menu">
+              <button type="button" role="menuitem" class="nx-menu-item" data-action="others" on-click="[[ $listeners.onTabMenu ]]">Close other tabs</button>
+              <button type="button" role="menuitem" class="nx-menu-item" data-action="all" on-click="[[ $listeners.onTabMenu ]]">Close all tabs</button>
+            </div>
+          </oj-bind-if>
+        </div>
+      </div>
+      <div class="nx-content">
+        <oj-bind-if test="[[ !$variables.tabList.length ]]">
+          <div class="nx-page nx-soon">
+            <div class="nx-card nx-card-pad nx-soon-card" id="nxStartNote">
+              <oj-bind-text value="Opening your screens…"></oj-bind-text>
+            </div>
+          </div>
+        </oj-bind-if>
+        <oj-vb-switcher id="nxSwitcher" class="nx-switcher" data="[[ $variables.tabs ]]" current-item="{{ $variables.currentTab }}"
+          bridge="[[ vbBridge ]]"></oj-vb-switcher>
+      </div>
+    </main>
+  </div>
+
+  <oj-bind-if test="[[ $variables.tabMenuOpen || $variables.profileOpen ]]">
+    <button type="button" class="nx-backdrop" on-click="[[ $listeners.onBackdrop ]]" aria-label="Close" tabindex="-1"></button>
+  </oj-bind-if>
+
+  <oj-bind-if test="[[ $variables.profileOpen ]]">
+    <aside class="nx-panel nx-profile-panel" id="nxProfilePanel" role="dialog" aria-labelledby="nxProfileName">
+      <div class="nx-profile-head">
+        <span class="nx-avatar nx-avatar--lg" aria-hidden="true"><oj-bind-text value="[[ $application.functions.userInitials($application.user) ]]"></oj-bind-text></span>
+        <span class="nx-profile-who">
+          <span class="nx-profile-name" id="nxProfileName"><oj-bind-text value="[[ $application.functions.userDisplayName($application.user) ]]"></oj-bind-text></span>
+          <span class="nx-user-role"><oj-bind-text value="[[ $application.functions.userRole($application.user) ]]"></oj-bind-text></span>
+        </span>
+        <button type="button" class="nx-iconbtn nx-iconbtn--sm" on-click="[[ $listeners.onProfile ]]" aria-label="Close"><span class="oj-ux-ico-close" aria-hidden="true"></span></button>
+      </div>
+      <div class="nx-profile-sec">
+        <span class="nx-profile-label" id="nxColoursLabel">Colours</span>
+        <div class="nx-themes" role="radiogroup" aria-labelledby="nxColoursLabel" id="nxThemes">
+          <oj-bind-for-each data="[[ $functions.themes() ]]">
+            <template data-oj-as="t">
+              <button type="button" role="radio" :class="[[ 'nx-theme' + ($variables.colours.theme === t.data.id ? ' nx-theme--on' : '') ]]"
+                :aria-checked="[[ $variables.colours.theme === t.data.id ? 'true' : 'false' ]]" :data-theme="[[ t.data.id ]]" on-click="[[ $listeners.onTheme ]]"
+                :title="[[ t.data.label + ': the menu dark, the page heads the same colour lighter' ]]">
+                <span class="nx-theme-chip" :style="[[ $functions.swatch(t.data) ]]" aria-hidden="true"></span>
+                <oj-bind-text value="[[ t.data.label ]]"></oj-bind-text>
+              </button>
+            </template>
+          </oj-bind-for-each>
+        </div>
+        <div class="nx-menu-modes" role="radiogroup" aria-label="The menu" id="nxMenuModes">
+          <oj-bind-for-each data="[[ $functions.menus() ]]">
+            <template data-oj-as="m">
+              <button type="button" role="radio" :class="[[ 'nx-menu-mode' + ($variables.colours.menu === m.data.id ? ' nx-menu-mode--on' : '') ]]"
+                :aria-checked="[[ $variables.colours.menu === m.data.id ? 'true' : 'false' ]]" :data-menu="[[ m.data.id ]]" on-click="[[ $listeners.onTheme ]]">
+                <oj-bind-text value="[[ m.data.label ]]"></oj-bind-text></button>
+            </template>
+          </oj-bind-for-each>
+        </div>
+        <p class="nx-profile-note">Kept on this computer.</p>
+      </div>
+      <!-- The status changes made on this PC: how many, and Reset (the shipped portfolio back, in every tab). -->
+      <div class="nx-profile-sec" id="opEditsSec">
+        <span class="nx-profile-label">Your changes</span>
+        <p class="nx-profile-note nx-profile-note--flush" id="opEditsNote"><oj-bind-text value="[[ $functions.editsText($variables.edits) ]]"></oj-bind-text></p>
+        <oj-bind-if test="[[ $variables.edits > 0 ]]">
+          <button type="button" class="nx-btn nx-btn--sm op-reset" id="opReset" on-click="[[ $listeners.onReset ]]"><span class="oj-ux-ico-refresh" aria-hidden="true"></span>Reset to the shipped portfolio</button>
+        </oj-bind-if>
+      </div>
+    </aside>
+  </oj-bind-if>
+
+  <oj-bind-if test="[[ !!$variables.toast.message ]]">
+    <div :class="[[ 'nx-toast nx-toast--' + $variables.toast.tone ]]" role="status" aria-live="polite" id="nxToast">
+      <span><oj-bind-text value="[[ $variables.toast.message ]]"></oj-bind-text></span>
+      <oj-bind-if test="[[ !!$variables.toast.act ]]">
+        <button type="button" class="nx-btn nx-btn--sm nx-toast-act" id="nxToastAct" :data-nav="[[ $variables.toast.act.navId ]]" on-click="[[ $listeners.onToastAct ]]"><oj-bind-text value="[[ $variables.toast.act.label ]]"></oj-bind-text></button>
+      </oj-bind-if>
+      <button type="button" class="nx-iconbtn nx-iconbtn--sm" on-click="[[ $listeners.onToastClose ]]" aria-label="Dismiss">
+        <span class="oj-ux-ico-close" aria-hidden="true"></span>
+      </button>
+    </div>
+  </oj-bind-if>
+</div>

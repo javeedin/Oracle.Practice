@@ -1,0 +1,7 @@
+# Local build output and tools: npm install, npm run build / serve
+node_modules
+build/
+package-lock.json
+
+# Browser-test screenshots
+tests/e2e/shots/

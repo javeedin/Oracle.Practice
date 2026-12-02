@@ -1,0 +1,72 @@
+{
+  "description": "Knowledge → Knowledge base (Oracle Practice): how-tos, decisions, known issues and SQL, filtered by category and words; each article opens in a tab of its own (the article record).",
+  "navigation": {
+    "embeddable": "enabled"
+  },
+  "variables": {
+    "portfolio": {
+      "type": "any",
+      "defaultValue": null,
+      "description": "The portfolio (practiceStore.load): its kb."
+    },
+    "error": {
+      "type": "string",
+      "defaultValue": ""
+    },
+    "cat": {
+      "type": "string",
+      "defaultValue": "All",
+      "description": "The category shown (All, Concept, How-to, Known issue, Decision, SQL…); kept on this computer."
+    },
+    "text": {
+      "type": "string",
+      "defaultValue": "",
+      "description": "The words typed: every one must be found in an article's title, tags, module or text."
+    }
+  },
+  "eventListeners": {
+    "vbEnter": {
+      "chains": [
+        {
+          "chain": "loadChain"
+        }
+      ]
+    },
+    "onAct": {
+      "chains": [
+        {
+          "chain": "actChain",
+          "parameters": {
+            "act": "{{ $event.currentTarget.dataset.act }}",
+            "key": "{{ $event.currentTarget.dataset.key || '' }}",
+            "name": "{{ $event.currentTarget.dataset.name || '' }}"
+          }
+        }
+      ]
+    },
+    "onField": {
+      "chains": [
+        {
+          "chain": "setChain",
+          "parameters": {
+            "field": "{{ $event.currentTarget.dataset.field }}",
+            "value": "{{ $event.currentTarget.value }}"
+          }
+        }
+      ]
+    }
+  },
+  "imports": {
+    "components": {
+      "oj-bind-for-each": {
+        "path": "ojs/ojknockout"
+      },
+      "oj-bind-if": {
+        "path": "ojs/ojknockout"
+      },
+      "oj-bind-text": {
+        "path": "ojs/ojknockout"
+      }
+    }
+  }
+}
